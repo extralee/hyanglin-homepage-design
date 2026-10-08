@@ -36,7 +36,9 @@ This version has breaking changes — APIs, conventions, and file structure may 
 <!-- END:anti-strikethrough-rules -->
 
 <!-- BEGIN:architecture-rules -->
-# 🏢 가비아 프로덕션 서버 서비스 아키텍처 수칙
+# 🏢 가비아 프로덕션 서버 전역 SSOT 및 안전 수칙
+
+가비아 서버의 전체 인프라, 도메인, 포트, 컨테이너, 데이터베이스, 스토리지 구성의 유일한 정본은 [`hyanglin-26/docs/gabia-server.md`](../hyanglin-26/docs/gabia-server.md)이다. 이 저장소의 문서와 정보가 다르면 해당 문서를 기준으로 정리한다.
 
 모든 에이전트는 서버 구동 서비스와 포트 역할을 절대 혼동해서는 안 됩니다:
 
@@ -67,7 +69,7 @@ This version has breaking changes — APIs, conventions, and file structure may 
 - **데이터 자산화 (보석화)**: 과거 레거시 데이터를 단순 백업하는 것을 넘어, 향린 역사 자료로 보존하고 자체 LLM 모델 학습 및 Knowledge Base 구축 등 다양한 미래 가치 창출 용도로 활용하기 위함.
 
 ## 2. 하네스 엔지니어링 (Harness Engineering) 규칙
-- **SSOT 준수**: 프로젝트의 기본 설정, 룰, 아키텍처는 항상 이 문서(`AGENTS.md`)를 기준으로 합니다.
+- **SSOT 준수**: 이 저장소 고유의 기본 설정, 룰, 레거시 아키텍처는 항상 이 문서(`AGENTS.md`)를 기준으로 합니다. 가비아 서버 전역 아키텍처는 §4의 전역 SSOT를 기준으로 합니다.
 - **신규 홈페이지 개발 저장소 격리 (CRITICAL)**: **새로운 향린 홈페이지(신규 디자인 시안, 반응형 웹, 프로토타입 등)의 모든 개발 작업은 반드시 `hyanglin-26` 저장소(`/home/hyuk/prj/hyanglin/hyanglin-26`)에서만 수행**해야 한다. `hyanglin-legacy`는 구형 레거시(PHP 5.6/XE) 유지보수, 서버 모니터링, 데이터 추출/마이그레이션 전용이며, 신규 디자인 파일 및 프로토타입의 커밋은 Git Hook(`pre-commit`, `commit-msg`)에 의해 자동으로 전면 차단된다.
 - **Git Hook 강제**: 모든 커밋 메시지에는 `#이슈번호` 형식의 문자열이 포함되어야 하며, 신규 홈페이지 관련 작업 커밋은 차단됩니다. (`.git/hooks/commit-msg`, `.git/hooks/pre-commit`에 의해 강제됨)
 - **Deterministic Gate**: `.bin/` 디렉토리 내의 스크립트나 주요 룰 문서를 수정/추가할 경우, 반드시 `.bin/harness-check.sh`를 실행하여 검증을 통과해야 합니다.
@@ -82,21 +84,18 @@ This version has breaking changes — APIs, conventions, and file structure may 
 > - **AI 접속 원칙**: 암호 입력 없이 **키(Key)**로만 접속해야 합니다. 키는 KeePass에 등록되어 ssh-agent를 통해 제공됩니다.
 > - **방화벽 제약**: 방화벽 설정으로 인해 오직 **mountain 머신 IP**에서만 접속이 허용됩니다. 접속이 안 될 때는 이 방화벽 설정을 먼저 인지하고 대처 메시지를 출력해야 합니다.
 
-## 4. 가비아 프로덕션 서버 아키텍처 및 포트 할당 (SSOT)
+## 4. 가비아 프로덕션 서버 전역 SSOT
 
-| 서비스 구분 | 실구동 위치 | 포트 | 바인딩 도메인 / 설명 |
-|---|---|---|---|
-| **향린교회 메인 홈페이지** | Docker (PHP 5.6 / XE)<br>`/var/www/hyanglin-legacy` | `8080` | `www.hyanglin.org`, `hyanglin.org`<br>성도 및 방문자용 공식 메인 홈페이지 (Docker Nginx가 443 프록시) |
-| **향린 재정 관리 시스템** | Host PM2 (Next.js)<br>`/var/www/hyanglin-finance/web` | `3000` | 교인 재정 관리 및 지출결의서 전용 시스템 |
-| **도커 Nginx & Certbot** | Docker Compose<br>`~/hyanglin-legacy` | `80`, `443` | Let's Encrypt SSL 종단 및 HTTPS 프록시, CSP 보안 헤더 탑재 |
+서버 전체 아키텍처, 서비스·포트 맵, 컨테이너, 데이터베이스, 스토리지, DNS와 보안 현황은 [`hyanglin-26/docs/gabia-server.md`](../hyanglin-26/docs/gabia-server.md)를 반드시 먼저 확인한다. 이 저장소는 레거시 소스, 패치, 운영 스크립트 및 배포 절차만 정본으로 관리한다.
 
 > **[AI 에이전트 주의사항]**
 > `3000`번 포트(Next.js 재정 앱)와 `8080`번 포트(메인 홈페이지 PHP/XE)를 절대로 혼동하지 말 것! `www.hyanglin.org` 메인 타겟은 반드시 `8080`번 포트(레거시 홈페이지)여야 합니다.
 
-## 5. 운영 레퍼런스
+## 5. 저장소별 운영 레퍼런스
 
-- **전체 사이트 목록**(도메인, 포트, 컨테이너, CMS, 보안 현황)은 [docs/sites.md](docs/sites.md)를 참조한다.
-- 서버 아키텍처, Docker 컨테이너 맵, 볼륨 마운트, 설정 파일 위치, 장애 조사 체크리스트 등 상세 운영 정보는 [docs/ops-reference.md](docs/ops-reference.md)를 참조한다.
+- **가비아 서버 전역 현황**(도메인, 포트, 컨테이너, CMS, 보안 현황)은 [`hyanglin-26/docs/gabia-server.md`](../hyanglin-26/docs/gabia-server.md)를 참조한다.
+- 레거시 Docker/Nginx/XE 운영 절차와 장애 조사 방법은 [docs/ops-reference.md](docs/ops-reference.md)를 참조한다.
+- [docs/sites.md](docs/sites.md)는 기존 경로 호환용 안내 문서다.
 
 ## 6. 임시 파일 규칙
 
