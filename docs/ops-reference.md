@@ -5,7 +5,7 @@
 > 디스크 구조, fstab, 커널·패키지 관리, 주요 이력 등은 반드시 그 문서를 먼저 확인하세요.
 > 이 문서는 Docker/Nginx/XE 애플리케이션 계층의 운영 절차에 집중합니다.
 >
-> 최종 업데이트: 2026-09-10
+> 최종 업데이트: 2026-10-05
 
 ---
 
@@ -22,12 +22,28 @@
 
 ## 2. Docker 컨테이너 맵
 
-| 컨테이너 이름 | 이미지 | 포트 | 역할 | Compose 위치 |
+> 2026-10-05 `docker ps` 실측 기준. 총 18개 컨테이너, 4개 compose 프로젝트.
+
+| 컨테이너 이름 | 이미지 | 포트 | 네트워크 | 역할 |
 |---|---|---|---|---|
-| `hyanglin-home-src-web-1` | `hyanglin-home-src-web` | `8080→80` | PHP 5.6 XE 메인 홈페이지 | `~/hyanglin-home-src` |
-| `hyanglin-home-infra-nginx-1` | `nginx:alpine` | `80,443` | HTTPS 프록시 + SSL | `~/hyanglin-home-infra` |
-| `hyanglin-home-infra-legacy-mysql-1` | `mysql:5.7` | `3307→3306` | XE 데이터베이스 | `~/hyanglin-home-infra` |
-| `hyanglin-home-infra-certbot-1` | `certbot/certbot` | - | Let's Encrypt 인증서 | `~/hyanglin-home-infra` |
+| `hyanglin-home-infra-nginx-1` | `nginx:alpine` | `80,443` | `hyanglin-home-infra_default` | HTTPS 프록시 + SSL (전 사이트 분기) |
+| `hyanglin-home-infra-certbot-1` | `certbot/certbot` | - | `hyanglin-home-infra_default` | Let's Encrypt 인증서 |
+| `hyanglin-home-infra-legacy-mysql-1` | `mysql:5.7` | `127.0.0.1:3307→3306` | `hyanglin-home-infra_default` | MySQL 5.7 컨테이너 (상세 §6 참조) |
+| `pgsql` | `postgres:15-alpine` | `5432` | `bridge` | PostgreSQL (재정·시네마버킷리스트용) |
+| `hyanglin-home-src-web-1` | `hyanglin-home-src-web` | `8080→80` | `hyanglin-home-src_default` | PHP 5.6 XE 메인 홈페이지 |
+| `hyanglin-home-src-ongallery-1` | `hyanglin-home-src-ongallery` | `8081→80` | `hyanglin-home-src_default` | 이양노 갤러리 |
+| `hyanglin-home-src-parkhk-1` | `hyanglin-home-src-parkhk` | `8082→80` | `hyanglin-home-src_default` | 박형규 기념사업회 |
+| `hyanglin-home-src-haerangart-1` | `hyanglin-home-src-haerangart` | `8083→80` | `hyanglin-home-src_default` | 해랑 |
+| `hyanglin-home-src-educrit-1` | `hyanglin-home-src-educrit` | `8084→80` | `hyanglin-home-src_default` | 교육비평 |
+| `hyanglin-home-src-gilmok-1` | `hyanglin-home-src-gilmok` | `8085→80` | `hyanglin-home-src_default` | 길목 |
+| `hyanglin-home-src-simwon-1` | `hyanglin-home-src-simwon` | `8086→80` | `hyanglin-home-src_default` | 심원 아카이브 |
+| `hyanglin-home-src-ahn-library-1` | `hyanglin-home-src-ahn-library` | `8087→80` | `hyanglin-home-src_default` | 안병무도서관 (레거시 서빙 중) |
+| `hyanglin-home-src-rorobrain-1` | `hyanglin-home-src-rorobrain` | `8088→80` | `hyanglin-home-src_default` | 로로브레인 |
+| `hyanglin-home-src-bbook-1` | `hyanglin-home-src-bbook` | `8089→80` | `hyanglin-home-src_default` | 비북 |
+| `hyanglin-home-src-moviediary-1` | `hyanglin-home-src-moviediary` | `8090→80` | `hyanglin-home-src_default` | 시네마버킷리스트 phpMyAdmin 전용 (레거시 경로 410 차단 관찰 #103, XE 유지 중) |
+| `hyanglin-home-src-cnblaw-1` | `hyanglin-home-src-cnblaw` | `8091→80` | `hyanglin-home-src_default` | 법무법인오늘 |
+| `cinemabucketlist-web` | `cinemabucketlist-cinemabucketlist-web` | `8092→3000` | `cinemabucketlist_default` | 시네마버킷리스트 Next.js 메인 (서버 경로 `/home/extralee/cinemabucketlist`) |
+| `ahn-library-web` | `ahn-library-new-ahn-library-web` | `8093→3000` | `ahn-library-new_default` | nginx 미연결, 프로덕션 미서빙 |
 
 ---
 
@@ -316,7 +332,7 @@ XE 레이아웃 (xe_kimtajo_layout)
 
 > 📖 **상세 구축 쿡북 가이드**: 처음부터 따라하기만 하면 5분 만에 세팅되는 [텔레그램 알림 완벽 구축 가이드 (telegram-alert-setup.md)](telegram-alert-setup.md)를 참조하세요.
 
-가비아 프로덕션 서버에서 운영 중인 13개 전체 웹 서비스와 핵심 인프라의 장애를 실시간으로 자동 감지하여, 관리자 텔레그램 슈퍼그룹으로 즉각 경보를 발송하는 시스템입니다.
+가비아 프로덕션 서버에서 운영 중인 14개 전체 웹 서비스와 핵심 인프라의 장애를 실시간으로 자동 감지하여, 관리자 텔레그램 슈퍼그룹으로 즉각 경보를 발송하는 시스템입니다.
 
 ### 10-1. 2중 감시 체계 (Two-Tier Monitoring) 및 크론 등록
 
@@ -325,7 +341,7 @@ XE 레이아웃 (xe_kimtajo_layout)
 ```
 [1계층: 서버 내부 Cron (10분 주기)] 
   └── /home/wonhyukc/scripts/health-check-cron.sh
-       ├── 13개 웹 엔드포인트 응답 검사 (8080-8091, 3000)
+       ├── 14개 웹 엔드포인트 응답 검사 (레거시 8080-8091, Next 8092, 재정 3000)
        ├── 인프라 리소스 검사 (디스크 사용률, Docker 컨테이너 수)
        ├── 정상 (All PASS) → /data/log/health-check.log 기록 (알림 생략)
        └── 장애 감지 (FAIL ≥ 1) → Telegram Bot API 호출 → 텔레그램 슈퍼그룹 실시간 경보
@@ -350,7 +366,7 @@ XE 레이아웃 (xe_kimtajo_layout)
   - **systemd 서비스/타이머**: `~/.config/systemd/user/hyanglin-alive-check.{service,timer}`
   - **실행 주기**: 5분마다 (`OnUnitActiveSec=5min`, `Persistent=true`)
 
-### 10-2. 검증 대상 항목 (총 16개 지표)
+### 10-2. 검증 대상 항목 (총 17개 지표)
 
 | 구분 | 대상 | 포트 | 판정 기준 |
 |---|---|---|---|
@@ -366,7 +382,8 @@ XE 레이아웃 (xe_kimtajo_layout)
 | | 심원 아카이브 | `8086` | HTTP 200, 301, 302 |
 | | 로로브레인 | `8088` | HTTP 200, 301, 302 |
 | | 비북 | `8089` | HTTP 200, 301, 302 |
-| | 시네마 버킷리스트 | `8090` | HTTP 200, 301, 302 |
+| | 시네마 버킷리스트 (Next) | `8092` | HTTP 200, 301, 302 |
+| | 시네마 버킷리스트 (레거시 `/home/`) | `8090` | HTTP 200, 301, 302 |
 | **인프라** | 루트 파티션 (`/`, vda4) | - | 디스크 사용률 80% 미만 |
 | | 데이터 파티션 (`/data`, vdb) | - | 디스크 사용률 80% 미만 |
 | | Docker 컨테이너 | - | 실행 중인 컨테이너 13개 이상 |
