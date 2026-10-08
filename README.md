@@ -15,6 +15,9 @@
 
 ## 🏗️ 서비스 및 시스템 아키텍처 (Architecture)
 
+> 📖 **가비아 서버 전체 인프라 및 14개 서비스 구조 (최신 SSOT)**: [hyanglin-26/docs/gabia-server.md](../hyanglin-26/docs/gabia-server.md)  
+> 디스크 3중 구조, 14개 도메인/포트 맵, Nginx L7 WAF 및 fail2ban 보안, MySQL 5.7/PostgreSQL 15 하이브리드 DB 구조, 2계층 텔레그램 장애 알림 등 전체 가비아 서버(`45.115.154.229`) 아키텍처는 위 문서를 참조하십시오.
+
 신규 가비아 프로덕션 서버(`45.115.154.229`) 환경에서는 구형 PHP 메인 홈페이지와 신규 재정 웹 시스템이 명확하게 구분되어 서빙됩니다.
 
 ```
@@ -99,6 +102,7 @@ cat backups/backup.log
 ---
 
 ## 📌 주요 문서 레퍼런스
+- [docs/gabia-server.md](file:///home/hyuk/prj/hyanglin-26/docs/gabia-server.md) — **가비아 서버 전체 아키텍처 및 서비스 구조 (SSOT)**
 - [1prd.md](file:///home/hyuk/prj/hyanglin-legacy/1prd.md) — 프로젝트 단일 진실 원천 (SSOT)
 - [AGENTS.md](file:///home/hyuk/prj/hyanglin-legacy/AGENTS.md) — AI 에이전트 지침 및 스킬 인벤토리
 - [docs/sites.md](docs/sites.md) — **전체 사이트 목록** (도메인, 포트, 컨테이너, 보안 현황)
