@@ -1,8 +1,8 @@
 #!/bin/bash
 # =============================================================================
 # cpu_monitor.sh
-# 매시간 23분에 서버 CPU & 메모리 사용량을 측정하고 SQLite DB에 저장하며, 
-# CPU 90% 초과 시 즉시 경고 이메일을 발송합니다.
+# 매시간 23분에 서버 CPU & 메모리 사용량을 측정하고 SQLite DB에 저장하며,
+# CPU 90% 초과 시 즉시 텔레그램 경고를 발송합니다.
 # =============================================================================
 
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" >/dev/null 2>&1 && pwd)"
@@ -66,28 +66,26 @@ except Exception as e:
     print('SQLite DB Insertion Error:', e, file=sys.stderr)
 "
 
-# 4. CPU 임계치 검사 (임계치 이상 시 즉시 경고 메일 발송)
+# 4. CPU 임계치 검사 (임계치 이상 시 즉시 텔레그램 경고 발송)
 IS_CRITICAL=$(awk -v usage="$CPU_USAGE" -v limit="$CPU_ALERT_THRESHOLD" 'BEGIN {print (usage >= limit) ? 1 : 0}')
 
-if [ "$IS_CRITICAL" -eq 1 ] && [ -n "$ADMIN_EMAIL" ]; then
-    echo "[$(date '+%Y-%m-%d %H:%M:%S')] Warning: CPU usage is high ($CPU_USAGE%). Sending alert email..."
-    
-    SUBJECT="[향린 Alert] High CPU Usage Warning on Server — ${CPU_USAGE}%"
-    BODY="🚨 [CPU 사용률 경고 / CPU Usage Warning]
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-🖥️  서버 / Server       : ${SERVER_NAME} (${SERVER_IP})
-⏱️  감시 시각 / Time     : ${TIMESTAMP} KST
-🔴  CPU 사용률 / CPU    : ${CPU_USAGE}%
-🔵  메모리 사용률 / MEM  : ${MEM_PERCENT}% (${MEM_USED}MB / ${MEM_TOTAL}MB)
-⚠️  경고 임계치 / Limit   : ${CPU_ALERT_THRESHOLD}%
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-서버 부하가 비정상적으로 높습니다. 실행 중인 프로세스 상태를 점검하십시오.
-The server load is abnormally high. Please check the running processes immediately.
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+if [ "$IS_CRITICAL" -eq 1 ] && [ -n "$TELEGRAM_BOT_TOKEN" ] && [ -n "$TELEGRAM_CHAT_ID" ]; then
+    echo "[$(date '+%Y-%m-%d %H:%M:%S')] Warning: CPU usage is high ($CPU_USAGE%). Sending Telegram alert..."
 
-    python3 "$DIR/send_email.py" \
-        --to "$ADMIN_EMAIL" \
-        --cc "${ADMIN_EMAIL_CC:-}" \
-        --subject "$SUBJECT" \
-        --body "$BODY"
+    MESSAGE="🚨 <b>[향린 CPU 경고]</b>%0A"
+    MESSAGE+="━━━━━━━━━━━━━━━━━━━━━━━━%0A"
+    MESSAGE+="🖥  서버: ${SERVER_NAME}%0A"
+    MESSAGE+="⏱  시각: ${TIMESTAMP} KST%0A"
+    MESSAGE+="🔴  CPU: <b>${CPU_USAGE}%</b>%0A"
+    MESSAGE+="🔵  MEM: ${MEM_PERCENT}% (${MEM_USED}MB / ${MEM_TOTAL}MB)%0A"
+    MESSAGE+="⚠️  임계치: ${CPU_ALERT_THRESHOLD}%%0A"
+    MESSAGE+="━━━━━━━━━━━━━━━━━━━━━━━━%0A"
+    MESSAGE+="서버 부하 비정상. 프로세스 상태를 즉시 점검하십시오."
+
+    curl -s -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
+        -d "chat_id=${TELEGRAM_CHAT_ID}" \
+        -d "text=${MESSAGE}" \
+        -d "parse_mode=HTML" > /dev/null 2>&1
+
+    echo "[$(date '+%Y-%m-%d %H:%M:%S')] 📢 텔레그램 CPU 경고 발송 완료"
 fi

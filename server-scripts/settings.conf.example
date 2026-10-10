@@ -1,14 +1,10 @@
 # =============================================================================
 # Hyanglin Church Server Report & Monitoring Settings
 # =============================================================================
-ADMIN_EMAIL="williamc@dplus.jeju.kr"
-ADMIN_EMAIL_CC="extralee@gmail.com"
 
-# SMTP Settings (Gmail SSL on port 465)
-SMTP_SERVER="smtp.gmail.com"
-SMTP_PORT="465"
-SMTP_USERNAME="williamc@dplus.jeju.kr"
-SMTP_PASSWORD="YOUR_16_CHAR_APP_PASSWORD"
+# Telegram Alert Settings (알림 채널: 텔레그램)
+TELEGRAM_BOT_TOKEN="YOUR_BOT_TOKEN"
+TELEGRAM_CHAT_ID="YOUR_CHAT_ID"
 
 # Server Host Info
 SERVER_NAME="향린교회 서버 (Hyanglin Gabia Prod)"
@@ -24,3 +20,11 @@ DISK_EVENT_LOG="/home/wonhyukc/logs/disk_events.log"
 CPU_ALERT_THRESHOLD="90.0"
 DISK_WARN_THRESHOLD="85"
 DISK_CRIT_THRESHOLD="93"
+
+# Legacy Email Settings (사용 안 함 — 텔레그램으로 통일)
+# ADMIN_EMAIL="williamc@dplus.jeju.kr"
+# ADMIN_EMAIL_CC="extralee@gmail.com"
+# SMTP_SERVER="smtp.gmail.com"
+# SMTP_PORT="465"
+# SMTP_USERNAME="williamc@dplus.jeju.kr"
+# SMTP_PASSWORD="YOUR_16_CHAR_APP_PASSWORD"

@@ -475,15 +475,70 @@ cat <<EOF > "$REPORT_FILE"
 EOF
 
 # ===========================================================================
-# 7. 메일 발송 / Send Email
+# 7. 텔레그램 발송 / Send Telegram Summary
 # ===========================================================================
-echo "[$(date '+%Y-%m-%d %H:%M:%S')] Sending daily report to ${ADMIN_EMAIL}..."
-python3 "$DIR/send_email.py" \
-    --to "$ADMIN_EMAIL" \
-    --cc "${ADMIN_EMAIL_CC:-}" \
-    --subject "[향린 Daily] Operations Report — ${TODAY}" \
-    --body "$(cat "$REPORT_FILE")" \
-    --html
+echo "[$(date '+%Y-%m-%d %H:%M:%S')] Sending daily report to Telegram..."
+
+# 핵심 지표 수집
+DISK_ROOT_PCT=$(df / --output=pcent 2>/dev/null | tail -1 | tr -dc '0-9')
+DISK_DATA_PCT=$(df /data --output=pcent 2>/dev/null | tail -1 | tr -dc '0-9')
+CONTAINER_COUNT=$((docker ps --format '{{.Names}}' 2>/dev/null || sudo -n docker ps --format '{{.Names}}' 2>/dev/null) | wc -l)
+
+# 서비스 상태 이모지
+web_icon=$([ "$WEB_STATUS_TEXT" = "HEALTHY" ] && echo "🟢" || echo "🔴")
+db_icon=$([ "$DB_STATUS_TEXT" = "HEALTHY" ] && echo "🟢" || echo "🔴")
+fin_icon=$([ "$FINANCE_STATUS_TEXT" = "HEALTHY" ] && echo "🟢" || echo "🔴")
+
+# CPU/MEM 최고치 (SQLite 24h)
+CPU_MAX="N/A"
+MEM_MAX="N/A"
+if [ -f "$METRICS_DB" ]; then
+    READ=$(python3 -c "
+import sqlite3
+try:
+    conn = sqlite3.connect('$METRICS_DB')
+    cur = conn.cursor()
+    cur.execute(\"SELECT MAX(cpuUsage), MAX(memoryUsage) FROM system_metrics WHERE timestamp >= datetime('now', 'localtime', '-24 hours')\")
+    row = cur.fetchone()
+    if row and row[0] is not None:
+        print(f'{row[0]:.1f}|{row[1]:.1f}')
+    conn.close()
+except Exception:
+    pass
+" 2>/dev/null)
+    if [ -n "$READ" ]; then
+        CPU_MAX=$(echo "$READ" | cut -d'|' -f1)
+        MEM_MAX=$(echo "$READ" | cut -d'|' -f2)
+    fi
+fi
+
+MSG="📊 <b>[향린 Daily Report — ${TODAY}]</b>%0A"
+MSG+="━━━━━━━━━━━━━━━━━━━━━━━━%0A"
+MSG+="<b>▸ 서비스 상태</b>%0A"
+MSG+="${web_icon} 메인 홈페이지: ${WEB_STATUS_TEXT}%0A"
+MSG+="${db_icon} MySQL DB: ${DB_STATUS_TEXT}%0A"
+MSG+="${fin_icon} 재정 시스템: ${FINANCE_STATUS_TEXT}%0A"
+MSG+="🐳 Docker 컨테이너: ${CONTAINER_COUNT}개 구동 중%0A"
+MSG+="━━━━━━━━━━━━━━━━━━━━━━━━%0A"
+MSG+="<b>▸ 24시간 최고 부하</b>%0A"
+MSG+="🔴 CPU 최고: ${CPU_MAX}%%0A"
+MSG+="🔵 MEM 최고: ${MEM_MAX}%%0A"
+MSG+="━━━━━━━━━━━━━━━━━━━━━━━━%0A"
+MSG+="<b>▸ 디스크</b>%0A"
+MSG+="💾 루트(/): ${DISK_ROOT_PCT}%%0A"
+MSG+="💾 데이터(/data): ${DISK_DATA_PCT}%%0A"
+MSG+="━━━━━━━━━━━━━━━━━━━━━━━━%0A"
+MSG+="백업: 성공 ${BACKUP_SUCCESS_COUNT}건 / 실패 ${BACKUP_FAIL_COUNT}건"
+
+if [ -n "$TELEGRAM_BOT_TOKEN" ] && [ -n "$TELEGRAM_CHAT_ID" ]; then
+    curl -s -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
+        -d "chat_id=${TELEGRAM_CHAT_ID}" \
+        -d "text=${MSG}" \
+        -d "parse_mode=HTML" > /dev/null 2>&1
+    echo "[$(date '+%Y-%m-%d %H:%M:%S')] 📢 텔레그램 일일 보고 발송 완료"
+else
+    echo "[$(date '+%Y-%m-%d %H:%M:%S')] ⚠️  TELEGRAM_BOT_TOKEN 또는 TELEGRAM_CHAT_ID 미설정 — 발송 생략"
+fi
 
 rm -f "$REPORT_FILE"
 
