@@ -1,0 +1,26 @@
+# hyanglin.org robots.txt
+# 업데이트: 2026-10-11 — AI 봇 크롤러 CPU 폭주 대응
+
+# ─── 모든 봇 공통 ───
+User-agent: *
+Disallow: /bbs_old/      # 레거시 아카이브 (XE PHP) — 봇 크롤링 금지
+Disallow: /files/
+Disallow: /modules/
+Disallow: /addons/
+Disallow: /widgets/
+
+# ─── PerplexityBot 전면 차단 ───
+User-agent: PerplexityBot
+Disallow: /
+
+# ─── Reflectionbot 전면 차단 ───
+User-agent: Reflectionbot
+Disallow: /
+
+# ─── AionBot 전면 차단 ───
+User-agent: AionBot
+Disallow: /
+
+# ─── Barkrowler 전면 차단 ───
+User-agent: Barkrowler
+Disallow: /
