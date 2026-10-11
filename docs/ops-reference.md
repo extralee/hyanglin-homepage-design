@@ -1,7 +1,7 @@
 # 🏗️ 가비아 프로덕션 서버 운영 레퍼런스
 
 > [!IMPORTANT]
-> **서버 인프라(디스크·NAS·보안 패치·이력)의 SSOT는 [gabia-server.md](gabia-server.md)입니다.**
+> **서버 인프라(디스크·NAS·보안 패치·이력)의 전역 SSOT는 [hyanglin-26의 gabia-server.md](../../hyanglin-26/docs/gabia-server.md)입니다.**
 > 디스크 구조, fstab, 커널·패키지 관리, 주요 이력 등은 반드시 그 문서를 먼저 확인하세요.
 > 이 문서는 Docker/Nginx/XE 애플리케이션 계층의 운영 절차에 집중합니다.
 >
@@ -16,7 +16,7 @@
 | 호스트 IP | `45.115.154.229` (SSH 포트 `2222`) |
 | SSH 명령 | `ssh -p 2222 wonhyukc@45.115.154.229` (별칭: `sshy`) |
 | OS | Ubuntu 24.04.5 LTS (가비아 클라우드) |
-| 디스크 구조 | vda 100GB (OS) + vdb 300GB (`/data`) + NAS 1TB (`/nas`) → [gabia-server.md](gabia-server.md) 참조 |
+| 디스크 구조 | vda 100GB (OS) + vdb 300GB (`/data`) + NAS 1TB (`/nas`) → [gabia-server.md](../../hyanglin-26/docs/gabia-server.md) 참조 |
 
 ---
 
@@ -277,7 +277,7 @@ XE 레이아웃 (xe_kimtajo_layout)
 ### 디스크 용량 부족
 
 > [!NOTE]
-> 서버는 vda(OS) + vdb(`/data`) + NAS(`/nas`) 3중 구조입니다. 자세한 디스크 맵은 [gabia-server.md](gabia-server.md)를 확인하세요.
+> 서버는 vda(OS) + vdb(`/data`) + NAS(`/nas`) 3중 구조입니다. 자세한 디스크 맵은 [gabia-server.md](../../hyanglin-26/docs/gabia-server.md)를 확인하세요.
 
 1. 전체 디스크 확인 (vdb/NAS 포함):
    ```bash
@@ -414,7 +414,7 @@ bash .agents/skills/health-check/scripts/health-check.sh 2
 ## 11. 최근 인시던트 이력
 
 > [!NOTE]
-> 서버 인프라 레벨 이력(디스크 확장, NAS 이전, 커널 정리 등)은 [gabia-server.md](gabia-server.md) 참조.
+> 서버 인프라 레벨 이력(디스크 확장, NAS 이전, 커널 정리 등)은 [gabia-server.md](../../hyanglin-26/docs/gabia-server.md) 참조.
 > 여기에는 애플리케이션 및 웹 서비스 계층 인시던트만 기록합니다.
 
 | 날짜 | 인시던트 | 원인 | 조치 | 이슈 |
@@ -448,4 +448,3 @@ bash .agents/skills/health-check/scripts/health-check.sh 2
    - 메인 페이지는 한 번에 50개 이상의 리소스(썸네일, 위젯, iframe)를 동시 로드하므로 전역 `limit_conn 50`이나 단순 IP rate limiting을 걸면 정상 교인도 503 에러로 차단되고 이미지가 깨짐 (#44, #79)
    - 정적 파일(CSS/JS/이미지)은 `expires 7d;` 브라우저 캐싱과 함께 무제한 허용하고, **동적 PHP 요청에만 v3 Rate Limit 및 L7 WAF**를 적용할 것
 9. **디스크 경로 주의**: `/var/www`, `/var/lib/docker`, `/var/log`는 모두 `/data/` 하위로 심볼릭 링크됨 — 용량 확인 시 `/data`를 기준으로 볼 것
-

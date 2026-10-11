@@ -159,8 +159,20 @@ send_telegram_alert() {
 
 check_ssl() {
   local domain="$1" label="$2"
+  local s_client_raw
+  s_client_raw=$(echo | timeout 10 openssl s_client -verify_hostname "${domain}" -servername "${domain}" -connect "${domain}:443" 2>&1 || echo "")
+
+  # 1. 호스트명(SAN / CN) 불일치 감지 (NET::ERR_CERT_COMMON_NAME_INVALID 차단)
+  if echo "$s_client_raw" | grep -qi "hostname mismatch"; then
+    local cert_subject
+    cert_subject=$(echo "$s_client_raw" | openssl x509 -noout -subject 2>/dev/null || echo "")
+    result FAIL "$label" "인증서 호스트명 불일치 (COMMON_NAME_INVALID, 주체: ${cert_subject})"
+    return 1
+  fi
+
+  # 2. 인증서 만료일 파싱 및 점검
   local expiry_date
-  expiry_date=$(echo | timeout 10 openssl s_client -servername "${domain}" -connect "${domain}:443" 2>/dev/null | openssl x509 -noout -enddate 2>/dev/null | cut -d= -f2 || echo "")
+  expiry_date=$(echo "$s_client_raw" | openssl x509 -noout -enddate 2>/dev/null | cut -d= -f2 || echo "")
 
   if [[ -n "$expiry_date" ]]; then
     local expiry_epoch now_epoch days_left display_date
@@ -187,12 +199,31 @@ check_ssl() {
 check_web_endpoint() {
   local label="$1" domain="$2" path="$3" internal_port="$4"
   local url="https://${domain}${path}"
-  local external_raw ext_code ext_len
+  local external_raw ext_code ext_len eff_url curl_exit
 
-  # 외부 HTTPS 요청 (리다이렉트 추적)
-  external_raw=$(curl -s -k -L -o /dev/null -w '%{http_code} %{size_download}' --max-time 15 "$url" 2>/dev/null || echo "000 0")
+  # 외부 HTTPS 요청 (엄격한 SSL 검증 필수: -k 플래그 절대 금지)
+  external_raw=$(curl -s -S -L -o /dev/null -w '%{http_code} %{size_download} %{url_effective}' --max-time 15 "$url" 2>&1)
+  curl_exit=$?
+
+  if [[ $curl_exit -eq 60 ]]; then
+    result FAIL "$label" "SSL 인증서 검증 실패 (curl 60: COMMON_NAME_INVALID 또는 유효하지 않은 인증서)"
+    return 1
+  elif [[ $curl_exit -ne 0 ]]; then
+    local err_first
+    err_first=$(echo "$external_raw" | head -n 1)
+    result FAIL "$label" "HTTPS 접속 실패 (curl ${curl_exit}: ${err_first})"
+    return 1
+  fi
+
   ext_code=$(echo "$external_raw" | awk '{print $1}')
   ext_len=$(echo "$external_raw" | awk '{print $2}')
+  eff_url=$(echo "$external_raw" | awk '{print $3}')
+
+  # 엉뚱한 사이트/로그인 화면으로의 비정상 리다이렉트 감지
+  if [[ "$eff_url" == *"/login"* && "$path" != *"/login"* && "$label" != *"출석"* ]]; then
+    result FAIL "$label" "비정상 로그인 리다이렉트 감지 (${eff_url})"
+    return 1
+  fi
 
   if [[ "$ext_code" == "200" ]]; then
     local size_kb=$((ext_len / 1024))
@@ -345,6 +376,7 @@ if [[ "$STAGE" == "2" || "$STAGE" == "all" ]]; then
     "심원 아카이브|www.simwon.org|/|8086|www.simwon.org"
     "로로브레인|www.rorobrain.com|/|8088|www.rorobrain.com"
     "비북|www.b-book.co.kr|/|8089|www.b-book.co.kr"
+    "향린 출석 관리|attn.hyanglin.org|/login|3101|attn.hyanglin.org"
     "시네마 버킷리스트(Next)|www.cinemabucketlist.com|/|8092|www.cinemabucketlist.com"
   )
 
