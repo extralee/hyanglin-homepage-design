@@ -1,5 +1,5 @@
-# hyanglin.org robots.txt
-# 업데이트: 2026-10-11 — AI 봇 크롤러 CPU 폭주 대응
+# hyanglin.org & 패밀리 사이트 공통 robots.txt
+# 업데이트: 2026-10-11 — AI 봇 크롤러 CPU 폭주 대응 (#107)
 
 # ─── 모든 봇 공통 ───
 User-agent: *
@@ -8,19 +8,42 @@ Disallow: /files/
 Disallow: /modules/
 Disallow: /addons/
 Disallow: /widgets/
+Disallow: /wp-admin/
+Disallow: /admin/
 
-# ─── PerplexityBot 전면 차단 ───
+# ─── AI 및 대량 수집 봇 전면 차단 ───
 User-agent: PerplexityBot
 Disallow: /
 
-# ─── Reflectionbot 전면 차단 ───
 User-agent: Reflectionbot
 Disallow: /
 
-# ─── AionBot 전면 차단 ───
 User-agent: AionBot
 Disallow: /
 
-# ─── Barkrowler 전면 차단 ───
 User-agent: Barkrowler
+Disallow: /
+
+User-agent: ClaudeBot
+Disallow: /
+
+User-agent: anthropic-ai
+Disallow: /
+
+User-agent: GPTBot
+Disallow: /
+
+User-agent: ChatGPT-User
+Disallow: /
+
+User-agent: CCBot
+Disallow: /
+
+User-agent: Bytespider
+Disallow: /
+
+User-agent: PetalBot
+Disallow: /
+
+User-agent: Amazonbot
 Disallow: /

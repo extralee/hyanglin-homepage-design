@@ -8,6 +8,10 @@ venv/
 tmp/
 server-scripts/settings.conf
 *.conf
+!nginx/**/*.conf
+!nginx/**/*.inc
+!patches/**/*.conf
+!patches/**/*.inc
 comment_temp.md
 
 # Temporary / scratch files
