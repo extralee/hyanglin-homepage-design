@@ -5,8 +5,8 @@
 #
 # 사용법:
 #   bash .agents/skills/health-check/scripts/health-check.sh [1|2]
-#   - 1단계 (기본): 향린 재정 + 향린 홈 + 기본 인프라
-#   - 2단계 (all):  이관된 전체 14개 웹 사이트 + 전체 인프라
+#   - 기본 (인자 없음): 전체 서비스 점검 (2단계)
+#   - 1단계:            향린 재정 + 향린 홈 + 출석 + 기본 인프라
 # ─────────────────────────────────────────────
 
 # ── 사용법 출력 ────────────────────────────────
@@ -17,16 +17,16 @@ usage() {
 가비아 프로덕션 서버(45.115.154.229)의 서비스 가용성과 인프라 상태를 검증합니다.
 
 단계:
-  1         1단계 — 핵심 서비스 (기본값)
-              • 향린 재정 관리 시스템 (finance.hyanglin.org, 포트 3000)
-              • 향린교회 메인 홈페이지 (hyanglin.org, 포트 8080)
-              • 출석체크 인증/비인증 차단 검증
-              • 기본 인프라 (디스크, Docker 4+개, fail2ban)
-              • 데이터베이스 (MySQL 호스트 3306, PostgreSQL Docker 5432)
-  2, all    2단계 — 전체 서비스
+  (없음)    전체 서비스 (기본값)
               • 1단계 전체 항목 포함
               • 이관된 14개 웹 사이트 HTTPS 응답 및 SSL 인증서 전수 검사
               • Docker 컨테이너 13+개 구동 여부 검증
+  1         1단계 — 핵심 서비스만
+              • 향린 재정 관리 시스템 (finance.hyanglin.org, 포트 3000)
+              • 향린교회 메인 홈페이지 (hyanglin.org, 포트 8080)
+              • 향린 출석 관리 시스템 (attn.hyanglin.org, 포트 3101)
+              • 기본 인프라 (디스크, Docker 4+개, fail2ban)
+              • 데이터베이스 (MySQL 호스트 3306, PostgreSQL Docker 5432)
 
 옵션:
   -h, --help    이 도움말을 출력하고 종료
@@ -43,8 +43,8 @@ usage() {
   2   FAIL 항목 존재
 
 예시:
-  bash health-check.sh          # 1단계 핵심 서비스 점검
-  bash health-check.sh 2        # 2단계 전체 서비스 점검
+  bash health-check.sh          # 전체 서비스 점검 (기본값)
+  bash health-check.sh 1        # 1단계 핵심 서비스만 점검
   bash health-check.sh --help   # 도움말 출력
 EOF
 }
@@ -55,7 +55,7 @@ if [[ "${1:-}" == "-h" || "${1:-}" == "--help" ]]; then
   exit 0
 fi
 
-STAGE="${1:-1}"
+STAGE="${1:-2}"
 if [[ "$STAGE" != "1" && "$STAGE" != "2" && "$STAGE" != "all" ]]; then
   echo "오류: 알 수 없는 인자 '$STAGE'"
   echo ""
@@ -294,37 +294,7 @@ else
   result FAIL "향린 메인 페이지" "HTTP ${http_code}"
 fi
 
-# 2. 출석체크 — 비인증 차단 (403)
-unauth_code=$($SSH_CMD "curl -s -o /dev/null -w '%{http_code}' --max-time 10 'http://localhost:8080/contents/member-list.php'" 2>/dev/null || echo "000")
-if [[ "$unauth_code" == "403" ]]; then
-  result PASS "향린 출석체크 (비인증)" "HTTP 403 차단 정상"
-else
-  result FAIL "향린 출석체크 (비인증)" "HTTP ${unauth_code} (403 기대)"
-fi
-
-# 3. 출석체크 — 인증 접근 (200)
-session_key=$($SSH_CMD "$REMOTE_DOCKER"' exec hyanglin-home-src-web-1 php -r '"'"'
-define("__XE__", true);
-include("/var/www/html/files/config/db.config.php");
-$c = @mysql_connect($db_info->master_db["db_hostname"], $db_info->master_db["db_userid"], $db_info->master_db["db_password"]);
-@mysql_select_db($db_info->master_db["db_database"], $c);
-$r = @mysql_query("SELECT s.session_key FROM xe_session s JOIN xe_member m ON s.member_srl = m.member_srl WHERE (m.is_admin = \"Y\" OR s.member_srl IN (SELECT member_srl FROM xe_member_group_member WHERE group_srl IN (1,629,630))) AND s.member_srl > 0 ORDER BY s.last_update DESC LIMIT 1", $c);
-$row = @mysql_fetch_assoc($r);
-echo $row ? $row["session_key"] : "";
-'"'" 2>/dev/null || echo "")
-
-if [[ -n "$session_key" ]]; then
-  auth_code=$($SSH_CMD "curl -s -o /dev/null -w '%{http_code}' --max-time 10 --cookie 'PHPSESSID=${session_key}' 'http://localhost:8080/contents/member-list.php'" 2>/dev/null || echo "000")
-  if [[ "$auth_code" == "200" ]]; then
-    result PASS "향린 출석체크 (인증)" "HTTP 200 접근 정상"
-  else
-    result FAIL "향린 출석체크 (인증)" "HTTP ${auth_code} (200 기대)"
-  fi
-else
-  result WARN "향린 출석체크 (인증)" "유효한 관리자 세션 없음 (미검증)"
-fi
-
-# 4. 향린 SSL 인증서
+# 2. 향린 SSL 인증서
 check_ssl "www.hyanglin.org" "향린 SSL 인증서"
 
 echo ""
@@ -355,6 +325,24 @@ fi
 
 # 7. 재정 SSL 인증서
 check_ssl "finance.hyanglin.org" "재정 SSL 인증서"
+
+echo ""
+echo "  [핵심 3] 향린 출석 관리 시스템 (attn.hyanglin.org)"
+echo "  ──────────────────────────────────────────────"
+
+# 8. 출석 시스템 웹 서빙 (포트 3101, Docker hyanglin-attendance-web)
+check_web_endpoint "향린 출석 관리 웹" "attn.hyanglin.org" "/login" "3101"
+
+# 9. 출석 Docker 컨테이너 상태
+attn_status=$($SSH_CMD "$REMOTE_DOCKER inspect --format '{{.State.Status}}' hyanglin-attendance-web 2>/dev/null" 2>/dev/null || echo "missing")
+if [[ "$attn_status" == "running" ]]; then
+  result PASS "출석 Docker 컨테이너" "running 구동 중"
+else
+  result FAIL "출석 Docker 컨테이너" "상태: ${attn_status}"
+fi
+
+# 10. 출석 SSL 인증서
+check_ssl "attn.hyanglin.org" "출석 SSL 인증서"
 
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 # [2단계] 이관된 전체 웹 사이트 점검
@@ -511,6 +499,7 @@ echo ""
 echo "  🔧 수동 확인 필요:"
 echo "     향린 하단 여백 → https://www.hyanglin.org/"
 echo "     향린 재정 홈   → https://finance.hyanglin.org/"
+echo "     향린 출석 관리 → https://attn.hyanglin.org/"
 if [[ "$STAGE" == "2" || "$STAGE" == "all" ]]; then
   echo "     온갤러리 메인  → https://www.ongallery.co.kr/home/"
   echo "     법무법인오늘   → https://www.xn--wh1b76ni4aba943jj2b.com/home/"
