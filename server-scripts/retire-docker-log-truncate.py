@@ -48,7 +48,7 @@ def main():
         return
     stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
     backup = pathlib.Path(f"/root/crontab-before-docker-log-fix-{stamp}")
-    with backup.open("x", opener=lambda path, flags: os.open(path, flags, 0o600)) as stream:
+    with open(backup, "x", opener=lambda path, flags: os.open(path, flags, 0o600)) as stream:
         stream.write(original)
     if run("crontab", "-l") != original:
         raise SystemExit("Crontab changed during inspection; refusing to overwrite.")
