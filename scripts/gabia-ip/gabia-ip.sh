@@ -10,8 +10,15 @@
 # ==============================================================================
 set -euo pipefail
 
-# 이 스크립트가 위치한 디렉터리 기준으로 경로 설정
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# 심볼릭 링크를 따라가서 실제 스크립트 위치 기준으로 경로 설정
+SOURCE="${BASH_SOURCE[0]}"
+while [ -L "$SOURCE" ]; do
+  DIR="$(cd "$(dirname "$SOURCE")" && pwd)"
+  SOURCE="$(readlink "$SOURCE")"
+  # 상대 경로 심볼릭 링크 처리
+  [[ "$SOURCE" != /* ]] && SOURCE="$DIR/$SOURCE"
+done
+SCRIPT_DIR="$(cd "$(dirname "$SOURCE")" && pwd)"
 VENV="/tmp/gabia-env"
 PORT="${1:-2222}"
 DESC="${2:-}"
