@@ -4,7 +4,7 @@
 > 이 문서는 기존 레거시 경로를 위한 참고 사본입니다. 사이트 목록, 도메인, 포트, 컨테이너와 읽기 전용 정책의 전역 SSOT는 [hyanglin-26의 gabia-server.md](../../hyanglin-26/docs/gabia-server.md)이며, 서버 전역 정보는 그 문서에서만 갱신합니다.
 
 > **서버**: 45.115.154.229 (가비아 VPS)
-> **마지막 업데이트**: 2026-10-05
+> **마지막 업데이트**: 2026-10-20
 
 ---
 
@@ -18,8 +18,9 @@
 | 2 | **안병무도서관** | [ahn-library.org](https://www.ahn-library.org/) | 8087 | ahn-library | 그누보드4 + OpenBiblio (PHP 5.6) | 도서 검색·대출, 커스텀 관리자(일정/업무일지/업무시간) |
 | 3 | **이양노 갤러리** | [ongallery.co.kr](https://www.ongallery.co.kr/) | 8081 | ongallery | XE (PHP 5.6) | 이양노 10주기 회고전 |
 | 4 | **향린 재정 시스템** | [finance.hyanglin.org](https://finance.hyanglin.org/) | 3000 | Host PM2 (Next.js) | Next.js | 지출결의서 및 재정 관리 (**비-Docker**) |
-| 5 | **법무법인오늘** | [법무법인오늘.com](https://www.xn--wh1b76ni4aba943jj2b.com/home/) | 8091 | cnblaw | XE (PHP 5.6) | 법무법인 오늘 (한글 도메인, 퓨니코드: xn--wh1b76ni4aba943jj2b.com) |
-| 6 | **시네마 버킷리스트** | [cinemabucketlist.com](https://www.cinemabucketlist.com/) | 8092 (+8090 PMA 전용) | cinemabucketlist-web | Next.js 15 | 신버전 메인 서비스 중. `/home`·`/schedule`·`/contents`·`/old-movies/`는 410 차단 관찰 중(#103), `/phpMyAdmin`만 레거시 XE(8090, moviediary)로 유지 |
+| 5 | **향린 출석 관리** | [attn.hyanglin.org](https://attn.hyanglin.org/) | 3101 | attendance-web (Docker) | Next.js | 출석 관리 시스템 |
+| 6 | **법무법인오늘** | [법무법인오늘.com](https://www.xn--wh1b76ni4aba943jj2b.com/home/) | 8091 | cnblaw | XE (PHP 5.6) | 법무법인 오늘 (한글 도메인, 퓨니코드: xn--wh1b76ni4aba943jj2b.com) |
+| 7 | **시네마 버킷리스트** | [cinemabucketlist.com](https://www.cinemabucketlist.com/) | 8092 (+8090 PMA 전용) | cinemabucketlist-web | Next.js 15 | 신버전 메인 서비스 중. `/home`·`/schedule`·`/contents`·`/old-movies/`는 410 차단 관찰 중(#103), `/phpMyAdmin`만 레거시 XE(8090, moviediary)로 유지 |
 
 ---
 
@@ -39,13 +40,13 @@
 
 | # | 사이트명 | 도메인 | 포트 | 컨테이너 | CMS | 설명 |
 |---|---|---|---|---|---|---|
-| 7 | **박형규 기념사업회** | [parkhyungkyu.org](https://www.parkhyungkyu.org/) | 8082 | parkhk | XE (PHP 5.6) | (사)박형규목사기념사업회 |
-| 8 | **해랑** | [haerangart.com](https://www.haerangart.com/) | 8083 | haerangart | 그누보드4 (PHP 5.6) | 해랑 예술 사이트 |
-| 9 | **교육비평** | [educrit.org](https://www.educrit.org/) | 8084 | educrit | XE (PHP 5.6) | 교육비평 저널 |
-| 10 | **길목** | [gilmok.org](https://www.gilmok.org/) | 8085 | gilmok | XE (PHP 5.6) | 길목 / 심심프로그램 (simsimprogram.org 포함) |
-| 11 | **심원 아카이브** | [simwon.org](https://www.simwon.org/) | 8086 | simwon | XE (PHP 5.6) | 심원 안병무 아카이브 |
-| 12 | **로로브레인** | [rorobrain.com](https://www.rorobrain.com/) | 8088 | rorobrain | 그누보드4 (PHP 5.6) | 로로브레인 (RoRo 이규성 운영) |
-| 13 | **비북** | [b-book.co.kr](https://www.b-book.co.kr/) | 8089 | bbook | 그누보드4 (PHP 5.6) | 비북 출판 |
+| 8 | **박형규 기념사업회** | [parkhyungkyu.org](https://www.parkhyungkyu.org/) | 8082 | parkhk | XE (PHP 5.6) | (사)박형규목사기념사업회 |
+| 9 | **해랑** | [haerangart.com](https://www.haerangart.com/) | 8083 | haerangart | 그누보드4 (PHP 5.6) | 해랑 예술 사이트 |
+| 10 | **교육비평** | [educrit.org](https://www.educrit.org/) | 8084 | educrit | XE (PHP 5.6) | 교육비평 저널 |
+| 11 | **길목** | [gilmok.org](https://www.gilmok.org/) | 8085 | gilmok | XE (PHP 5.6) | 길목 / 심심프로그램 (simsimprogram.org 포함) |
+| 12 | **심원 아카이브** | [simwon.org](https://www.simwon.org/) | 8086 | simwon | XE (PHP 5.6) | 심원 안병무 아카이브 |
+| 13 | **로로브레인** | [rorobrain.com](https://www.rorobrain.com/) | 8088 | rorobrain | 그누보드4 (PHP 5.6) | 로로브레인 (RoRo 이규성 운영) |
+| 14 | **비북** | [b-book.co.kr](https://www.b-book.co.kr/) | 8089 | bbook | 그누보드4 (PHP 5.6) | 비북 출판 |
 
 ---
 
@@ -76,6 +77,7 @@
 443  → Nginx (SSL 종단)
 3000 → 향린 재정 시스템 (Host PM2)
 3001 → 재정 시스템 테스트 (Host PM2)
+3101 → 향린 출석 관리 (Docker Next.js)
 3306 → Host MySQL 8.x (127.0.0.1 바인딩)
 3307 → Docker Legacy MySQL 5.7 (127.0.0.1 바인딩)
 5432 → PostgreSQL (Docker)
@@ -130,11 +132,59 @@
 
 ---
 
-## 보안 현황 (2026-09-23 감사 기준)
+## SSL 인증서 현황 (2026-10-20 조사 기준)
+
+Let's Encrypt 인증서를 도메인별로 개별 발급하여 certbot 컨테이너가 12시간 주기로 자동 갱신한다.
+
+### hyanglin.org 계열 (개별 인증서)
+
+| 서비스 | Nginx 설정 | 인증서 경로 | CN | 만료일 | 비고 |
+|---|---|---|---|---|---|
+| 향린 메인 | `default.conf` | `live/www.hyanglin.org/` | `www.hyanglin.org` | 10/26 | ⚠️ 갱신 설정(`.conf.disabled`) 비활성 |
+| 향린 재정 | `finance.conf` | `live/www.hyanglin.org-0001/` | `www.hyanglin.org` | 10/27 | ⚠️ CN은 `www.hyanglin.org`이나 SAN에 `finance.hyanglin.org` 포함되어 동작. 갱신 설정 경로 불일치 |
+| 향린 출석 | `attn.conf` | `live/attn.hyanglin.org/` | `attn.hyanglin.org` | 1/6 | ✅ 정상 |
+| 재정 테스트 | `test-finance.conf` | `live/test-finance.hyanglin.org/` | `test-finance.hyanglin.org` | 12/4 | ✅ 정상 |
+| 신규 홈페이지 | `new.conf` | `live/new.hyanglin.org/` | `new.hyanglin.org` | 1/1 | ✅ 정상 |
+
+### 외부 도메인 (개별 인증서, 자동 갱신 정상)
+
+| 서비스 | 인증서 이름 | 도메인 | 만료일 |
+|---|---|---|---|
+| 안병무도서관 | `ahn-library.org-0001` | `ahn-library.org`, `www.ahn-library.org` | 12/22 |
+| 비북 | `b-book.co.kr` | `b-book.co.kr`, `www.b-book.co.kr` | 12/22 |
+| 시네마버킷리스트 | `cinemabucketlist.com` | `cinemabucketlist.com`, `www.cinemabucketlist.com` | 12/22 |
+| 교육비평 | `educrit.org` | `educrit.org`, `www.educrit.org` | 12/21 |
+| 길목 | `gilmok.org` | `gilmok.org`, `www.gilmok.org` | 12/21 |
+| 해랑 | `haerangart.com` | `haerangart.com`, `www.haerangart.com` | 12/19 |
+| 이양노 갤러리 | `ongallery.co.kr-0001` | `ongallery.co.kr`, `www.ongallery.co.kr` | 12/11 |
+| 박형규 기념사업회 | `parkhyungkyu.org` | `parkhyungkyu.org`, `www.parkhyungkyu.org` | 12/19 |
+| 로로브레인 | `rorobrain.com` | `rorobrain.com`, `www.rorobrain.com` | 12/22 |
+| 심원 아카이브 | `simwon.org` | `simwon.org`, `www.simwon.org` | 12/21 |
+| 법무법인오늘 | `xn--...com-0001` | `xn--wh1b76ni4aba943jj2b.com`, `www.xn--...` | 12/23 |
+
+### 깨진 갱신 설정 (certbot이 건너뜀)
+
+> [!WARNING]
+> **향린 메인 + 재정 SSL이 만료 직전인 근본 원인:**
+> 1. `www.hyanglin.org.conf`가 `.disabled`로 비활성 → 자동 갱신이 안 됨
+> 2. `www.hyanglin.org-0001.conf`의 경로가 컨테이너 밖 절대경로 → 갱신 시도 자체가 실패
+> 3. 12시간마다 `certbot renew`가 돌지만, 이 두 인증서는 매번 건너뛰고 있음
+
+| 파일 | 원인 |
+|---|---|
+| `www.hyanglin.org.conf` | `.disabled`로 비활성화됨 → 향린 메인 갱신 불가 |
+| `www.hyanglin.org-0001.conf` | Docker 볼륨 절대경로로 기록되어 컨테이너 내부 경로 불일치 |
+| `ahn-library.org.conf` | 필수 파일 참조 누락 (구버전 잔재, `-0001`로 대체됨) |
+| `ongallery.co.kr.conf` | 위와 동일 |
+| `xn--wh1b76ni4aba943jj2b.com.conf` | 위와 동일 |
+
+---
+
+## 보안 현황 (2026-10-20 기준)
 
 | 항목 | 상태 |
 |---|---|
-| SSL (HTTPS) | ✅ 전 도메인 적용, 자동 갱신 |
+| SSL (HTTPS) | ⚠️ 전 도메인 적용. 향린 메인·재정 갱신 설정 수리 필요 (상세: SSL 인증서 현황 참조) |
 | 보안 헤더 | ✅ X-Frame-Options, HSTS, XSS-Protection, nosniff |
 | SQL Injection WAF | ✅ nginx에서 시그니처 패턴 차단 |
 | 아카이브 POST 차단 | ✅ 7개 읽기전용 사이트 |
