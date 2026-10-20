@@ -272,7 +272,7 @@ def register_inbound_rule(port=DEFAULT_PORT, desc=None, ip=None):
     fg_data = fg_res.json()['firewallgroup']
     existing_inbound = fg_data['rules']['inbound_policies']
 
-    # 기존 동일 IP/Port 검사
+    # 기존 동일 IP/Port 검사 (판단 근거: IP만. 설명이 같아도 IP가 같으면 기존 규칙)
     existing_rule_index = None
     for idx, rule in enumerate(existing_inbound):
         if rule.get('ip_group') == target_cidr and int(rule.get('start_port', 0)) == port:
@@ -282,10 +282,11 @@ def register_inbound_rule(port=DEFAULT_PORT, desc=None, ip=None):
     new_policies = []
     if existing_rule_index is not None:
         old_desc = existing_inbound[existing_rule_index].get('desc', '')
+        print(f"ℹ️  동일 IP 규칙이 이미 존재합니다: "
+              f"ID={existing_inbound[existing_rule_index].get('id')}, "
+              f"IP={target_cidr}, Desc={old_desc}")
         if old_desc == desc:
-            print(f"ℹ️  이미 동일한 설명으로 등록되어 있습니다: "
-                  f"ID={existing_inbound[existing_rule_index].get('id')}, "
-                  f"IP={target_cidr}, Desc={desc}")
+            print("   설명도 동일하여 변경 없이 완료합니다.")
             return fg_data
         print(f"🔄 기존 규칙의 설명을 갱신합니다: '{old_desc}' -> '{desc}'")
         for idx, r_item in enumerate(existing_inbound):
