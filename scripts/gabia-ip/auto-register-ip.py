@@ -123,7 +123,14 @@ def get_cookies_via_playwright(force_login=False):
                 args=["--disable-gpu", "--no-sandbox"],
             )
             page = context.new_page()
-            page.goto(GCLOUD_URL, wait_until="domcontentloaded", timeout=15000)
+            page.goto(GCLOUD_URL, wait_until="networkidle", timeout=15000)
+            # scope 쿠키가 JS로 설정될 때까지 최대 5초 대기
+            for _ in range(5):
+                cookies = context.cookies()
+                cdict = {c["name"]: c["value"] for c in cookies if "gabia" in c.get("domain", "")}
+                if any(k.endswith('_scope') for k in cdict):
+                    break
+                page.wait_for_timeout(1000)
             cookies = context.cookies()
             context.close()
 
@@ -167,6 +174,16 @@ def get_cookies_via_playwright(force_login=False):
             sys.exit(1)
 
         print("✅ 로그인 확인! 세션을 저장합니다.")
+
+        # gCloud 방화벽 페이지를 다시 로드하여 user_id/scope 쿠키 생성 대기
+        page.goto(GCLOUD_URL, wait_until="networkidle", timeout=15000)
+        # scope 쿠키가 JS로 설정될 때까지 최대 10초 대기
+        for _ in range(10):
+            all_cookies = context.cookies()
+            cookies_dict = {c["name"]: c["value"] for c in all_cookies if "gabia" in c.get("domain", "")}
+            if any(k.endswith('_scope') for k in cookies_dict):
+                break
+            page.wait_for_timeout(1000)
 
         # 전체 쿠키 추출
         all_cookies = context.cookies()
