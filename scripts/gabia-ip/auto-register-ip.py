@@ -26,14 +26,30 @@ GCLOUD_URL = "https://gcloud.gabia.com/security/firewall/fg_10074"
 # 공인 IP 조회
 # =============================================================================
 def get_public_ip():
-    for url in ["https://api.ipify.org", "https://icanhazip.com", "https://ifconfig.me"]:
+    """IPv4 공인 IP를 조회한다. myip(curl -4 ifconfig.me)과 동일한 결과를 보장.
+
+    Python requests는 듀얼스택 환경에서 IPv6 경로를 탈 수 있어
+    SSH 접속 시 사용되는 실제 IPv4와 다른 IP를 반환할 수 있다.
+    curl -4로 IPv4 DNS 해석을 강제하여 정확한 IP를 얻는다.
+    """
+    import subprocess
+    ipv4_services = [
+        "https://api4.ipify.org",
+        "https://ipv4.icanhazip.com",
+        "https://ifconfig.me",
+    ]
+    for url in ipv4_services:
         try:
-            res = requests.get(url, timeout=3)
-            if res.status_code == 200 and res.text.strip():
-                return res.text.strip()
+            result = subprocess.run(
+                ["curl", "-4", "-s", "--max-time", "5", url],
+                capture_output=True, text=True, timeout=10
+            )
+            ip = result.stdout.strip()
+            if ip and ':' not in ip:
+                return ip
         except Exception:
             continue
-    raise RuntimeError("공인 IP 조회 실패")
+    raise RuntimeError("공인 IPv4 조회 실패 — 네트워크 연결을 확인하세요")
 
 
 def generate_fallback_desc(ip):
