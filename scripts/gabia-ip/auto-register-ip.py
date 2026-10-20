@@ -100,44 +100,43 @@ def generate_fallback_desc(ip):
 # =============================================================================
 # Playwright를 통한 쿠키 추출 (Chrome 암호화 무관)
 # =============================================================================
-def get_cookies_via_playwright():
-    """Playwright persistent context로 가비아 쿠키를 추출"""
+def get_cookies_via_playwright(force_login=False):
+    """Playwright persistent context로 가비아 쿠키를 추출.
+
+    force_login=False: 저장된 세션으로 headless 쿠키 추출 시도.
+    force_login=True: 브라우저 창을 열어 수동 로그인 진행.
+    """
     from playwright.sync_api import sync_playwright
 
     os.makedirs(PROFILE_DIR, exist_ok=True)
 
     with sync_playwright() as p:
-        # 세션이 이미 있는지 확인
         has_session = os.path.exists(os.path.join(PROFILE_DIR, "Default", "Cookies")) or \
                       os.path.exists(os.path.join(PROFILE_DIR, "Cookies"))
 
-        if has_session:
-            # 세션 있음: headless로 쿠키만 추출
+        if has_session and not force_login:
+            # 세션 있음: headless로 쿠키 추출 (user_id 유무와 무관하게 반환)
             print("🔑 저장된 가비아 세션으로 쿠키 추출 중...")
             context = p.chromium.launch_persistent_context(
                 PROFILE_DIR,
                 headless=True,
                 args=["--disable-gpu", "--no-sandbox"],
             )
-            # gcloud 페이지로 이동하여 세션 쿠키 활성화
             page = context.new_page()
             page.goto(GCLOUD_URL, wait_until="domcontentloaded", timeout=15000)
             cookies = context.cookies()
             context.close()
 
-            # 가비아 쿠키 필터링
             gabia_cookies = [c for c in cookies if "gabia" in c.get("domain", "")]
-            cookies_dict = {c["name"]: c["value"] for c in gabia_cookies}
-
-            if cookies_dict.get("user_id"):
+            if gabia_cookies:
                 session = requests.Session()
                 for c in gabia_cookies:
                     session.cookies.set(c["name"], c["value"],
                                         domain=c["domain"], path=c.get("path", "/"))
+                cookies_dict = {c["name"]: c["value"] for c in gabia_cookies}
                 return session, cookies_dict
 
-            # 세션 만료됨 → 아래에서 수동 로그인 진행
-            print("⚠️  저장된 세션이 만료되었습니다. 브라우저에서 다시 로그인해 주세요.")
+            print("⚠️  저장된 세션에 가비아 쿠키가 없습니다. 브라우저에서 다시 로그인합니다.")
 
         # 세션 없음 또는 만료: 브라우저 창을 열어 수동 로그인
         print("🌐 가비아 gCloud 로그인을 위해 브라우저를 엽니다...")
@@ -153,12 +152,13 @@ def get_cookies_via_playwright():
         page = context.new_page()
         page.goto(GCLOUD_URL, wait_until="domcontentloaded", timeout=60000)
 
-        # 사용자가 로그인할 때까지 대기 (user_id 쿠키가 생길 때까지)
+        # 사용자가 로그인할 때까지 대기 (가비아 쿠키가 충분히 생길 때까지)
         print("⏳ 로그인 대기 중... (gCloud 방화벽 페이지가 로드되면 자동 진행)")
         for _ in range(120):  # 최대 2분
             cookies = context.cookies()
             cookies_dict = {c["name"]: c["value"] for c in cookies if "gabia" in c.get("domain", "")}
-            if cookies_dict.get("user_id"):
+            # user_id 또는 gasession 쿠키가 있으면 로그인 완료로 판단
+            if cookies_dict.get("user_id") or cookies_dict.get("gasession"):
                 break
             page.wait_for_timeout(1000)
         else:
@@ -197,19 +197,37 @@ def register_inbound_rule(port=DEFAULT_PORT, desc=None, ip=None):
     print(f"📝 등록 설명(식별명): {desc}")
 
     session, cookies = get_cookies_via_playwright()
-    user_id = cookies.get('user_id')
-    scope = cookies.get(f'{user_id}_scope')
 
-    if not user_id or not scope:
-        print("❌ 가비아 gCloud 로그인 세션을 찾을 수 없습니다.")
-        print(f"   (user_id={'있음' if user_id else '없음'}, scope={'있음' if scope else '없음'})")
-        # 세션 초기화
-        import shutil
-        shutil.rmtree(PROFILE_DIR, ignore_errors=True)
-        print("👉 세션을 초기화했습니다. 다시 실행하면 로그인 창이 열립니다.")
-        sys.exit(1)
+    # user_id / scope 쿠키 추출 (없어도 토큰 발급을 먼저 시도)
+    user_id = cookies.get('user_id', '')
+    # scope 쿠키: user_id_scope 또는 단독 scope 키 탐색
+    scope = cookies.get(f'{user_id}_scope', '') if user_id else ''
+    if not scope:
+        # user_id 없이도 scope 패턴 탐색 (_scope로 끝나는 쿠키)
+        for k, v in cookies.items():
+            if k.endswith('_scope'):
+                scope = v
+                user_id = k.replace('_scope', '')
+                break
 
-    print(f"👤 가비아 계정: {user_id} (Scope: {scope})")
+    if user_id:
+        print(f"👤 가비아 계정: {user_id} (Scope: {scope})")
+
+    if not scope:
+        print("⚠️  scope 쿠키를 찾을 수 없습니다. 브라우저에서 다시 로그인합니다.")
+        session, cookies = get_cookies_via_playwright(force_login=True)
+        user_id = cookies.get('user_id', '')
+        for k, v in cookies.items():
+            if k.endswith('_scope'):
+                scope = v
+                if not user_id:
+                    user_id = k.replace('_scope', '')
+                break
+        if not scope:
+            print("❌ 로그인 후에도 scope 쿠키를 찾을 수 없습니다.")
+            sys.exit(1)
+        print(f"👤 가비아 계정: {user_id} (Scope: {scope})")
+
     print("🎫 gCloud API 인증 토큰 발급 중...")
 
     headers = {
@@ -222,14 +240,17 @@ def register_inbound_rule(port=DEFAULT_PORT, desc=None, ip=None):
     r = session.post('https://gcloudapi.gabia.com/cloud/api/token',
                      headers=headers, json={'service_scope': scope})
     if r.status_code != 201:
-        print(f"⚠️ 토큰 발급 실패 (Status {r.status_code}): {r.text}")
-        print("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
-        print("🔒 gCloud 세션이 만료되었습니다.")
-        print("👉 세션을 초기화합니다. 다시 실행하면 로그인 창이 열립니다.")
-        import shutil
-        shutil.rmtree(PROFILE_DIR, ignore_errors=True)
-        print("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
-        sys.exit(1)
+        print(f"⚠️  토큰 발급 실패 (Status {r.status_code}). 브라우저에서 다시 로그인합니다.")
+        session, cookies = get_cookies_via_playwright(force_login=True)
+        for k, v in cookies.items():
+            if k.endswith('_scope'):
+                scope = v
+                break
+        r = session.post('https://gcloudapi.gabia.com/cloud/api/token',
+                         headers=headers, json={'service_scope': scope})
+        if r.status_code != 201:
+            print(f"❌ 재로그인 후에도 토큰 발급 실패 (Status {r.status_code}): {r.text}")
+            sys.exit(1)
 
     token = r.json()['token']
     auth_headers = {
