@@ -19,7 +19,7 @@ while [ -L "$SOURCE" ]; do
   [[ "$SOURCE" != /* ]] && SOURCE="$DIR/$SOURCE"
 done
 SCRIPT_DIR="$(cd "$(dirname "$SOURCE")" && pwd)"
-VENV="/tmp/gabia-env"
+VENV="${HOME}/.local/share/gabia-env"
 PORT="${1:-2222}"
 DESC="${2:-}"
 

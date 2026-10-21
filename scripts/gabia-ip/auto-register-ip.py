@@ -123,27 +123,40 @@ def get_cookies_via_playwright(force_login=False):
                 args=["--disable-gpu", "--no-sandbox"],
             )
             page = context.new_page()
-            page.goto(GCLOUD_URL, wait_until="networkidle", timeout=15000)
-            # scope 쿠키가 JS로 설정될 때까지 최대 5초 대기
-            for _ in range(5):
+            try:
+                page.goto(GCLOUD_URL, wait_until="domcontentloaded", timeout=30000)
+                # 리다이렉트가 완료될 때까지 추가 대기
+                page.wait_for_timeout(3000)
+            except Exception:
+                pass
+
+            # 세션 만료로 로그인 페이지로 리다이렉트된 경우
+            if "accounts.gabia.com" in page.url:
+                print("⚠️  세션이 만료되어 로그인 페이지로 이동했습니다. 브라우저에서 다시 로그인합니다.")
+                context.close()
+                # force_login 모드로 아래 코드 블록으로 fall-through
+            else:
+                # scope 쿠키가 JS로 설정될 때까지 최대 15초 대기
+                # (cloudstate API 호출 → JS 처리 → 쿠키 설정까지 시간이 필요)
+                for _ in range(15):
+                    cookies = context.cookies()
+                    cdict = {c["name"]: c["value"] for c in cookies if "gabia" in c.get("domain", "")}
+                    if any(k.endswith('_scope') for k in cdict):
+                        break
+                    page.wait_for_timeout(1000)
                 cookies = context.cookies()
-                cdict = {c["name"]: c["value"] for c in cookies if "gabia" in c.get("domain", "")}
-                if any(k.endswith('_scope') for k in cdict):
-                    break
-                page.wait_for_timeout(1000)
-            cookies = context.cookies()
-            context.close()
+                context.close()
 
-            gabia_cookies = [c for c in cookies if "gabia" in c.get("domain", "")]
-            if gabia_cookies:
-                session = requests.Session()
-                for c in gabia_cookies:
-                    session.cookies.set(c["name"], c["value"],
-                                        domain=c["domain"], path=c.get("path", "/"))
-                cookies_dict = {c["name"]: c["value"] for c in gabia_cookies}
-                return session, cookies_dict
+                gabia_cookies = [c for c in cookies if "gabia" in c.get("domain", "")]
+                if gabia_cookies:
+                    session = requests.Session()
+                    for c in gabia_cookies:
+                        session.cookies.set(c["name"], c["value"],
+                                            domain=c["domain"], path=c.get("path", "/"))
+                    cookies_dict = {c["name"]: c["value"] for c in gabia_cookies}
+                    return session, cookies_dict
 
-            print("⚠️  저장된 세션에 가비아 쿠키가 없습니다. 브라우저에서 다시 로그인합니다.")
+                print("⚠️  저장된 세션에 가비아 쿠키가 없습니다. 브라우저에서 다시 로그인합니다.")
 
         # 세션 없음 또는 만료: 브라우저 창을 열어 수동 로그인
         print("🌐 가비아 gCloud 로그인을 위해 브라우저를 엽니다...")
@@ -159,17 +172,25 @@ def get_cookies_via_playwright(force_login=False):
         page = context.new_page()
         page.goto(GCLOUD_URL, wait_until="domcontentloaded", timeout=60000)
 
-        # 사용자가 로그인할 때까지 대기 (가비아 쿠키가 충분히 생길 때까지)
+        # 사용자가 로그인할 때까지 대기
+        # 주의: gasession 쿠키는 로그인 페이지 로드 시점에 이미 설정되므로
+        # URL 변화(accounts→gcloud) 또는 CDVI 쿠키로 실제 로그인 완료를 감지한다.
         print("⏳ 로그인 대기 중... (gCloud 방화벽 페이지가 로드되면 자동 진행)")
-        for _ in range(120):  # 최대 2분
-            cookies = context.cookies()
-            cookies_dict = {c["name"]: c["value"] for c in cookies if "gabia" in c.get("domain", "")}
-            # user_id 또는 gasession 쿠키가 있으면 로그인 완료로 판단
-            if cookies_dict.get("user_id") or cookies_dict.get("gasession"):
-                break
+        for _ in range(180):  # 최대 3분
+            try:
+                current_url = page.url
+                # 로그인 성공 후 gcloud.gabia.com으로 리다이렉트되면 완료
+                if "gcloud.gabia.com" in current_url and "accounts.gabia.com" not in current_url:
+                    # CDVI 쿠키 확인 (실제 로그인 API 응답에서만 설정됨)
+                    cookies = context.cookies()
+                    cookies_dict = {c["name"]: c["value"] for c in cookies if "gabia" in c.get("domain", "")}
+                    if cookies_dict.get("CDVI") or cookies_dict.get("user_id"):
+                        break
+            except Exception:
+                pass
             page.wait_for_timeout(1000)
         else:
-            print("❌ 로그인 시간 초과 (2분)")
+            print("❌ 로그인 시간 초과 (3분)")
             context.close()
             sys.exit(1)
 
@@ -215,7 +236,7 @@ def register_inbound_rule(port=DEFAULT_PORT, desc=None, ip=None):
 
     session, cookies = get_cookies_via_playwright()
 
-    # user_id / scope 쿠키 추출 (없어도 토큰 발급을 먼저 시도)
+    # user_id / scope 추출: 1차로 쿠키에서, 없으면 cloudstate API에서 직접 조회
     user_id = cookies.get('user_id', '')
     # scope 쿠키: user_id_scope 또는 단독 scope 키 탐색
     scope = cookies.get(f'{user_id}_scope', '') if user_id else ''
@@ -227,11 +248,31 @@ def register_inbound_rule(port=DEFAULT_PORT, desc=None, ip=None):
                 user_id = k.replace('_scope', '')
                 break
 
+    # 쿠키에 scope가 없으면 cloudstate API에서 직접 조회
+    if not scope:
+        print("🔍 scope 쿠키 없음. cloudstate API에서 조회 중...")
+        try:
+            cs_headers = {
+                'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36',
+                'Accept': 'application/json, text/plain, */*',
+                'Referer': 'https://gcloud.gabia.com/',
+            }
+            cs_res = session.get('https://gcloudapi.gabia.com/cloud/api/cloudstate',
+                                 headers=cs_headers, timeout=10)
+            if cs_res.status_code == 200:
+                cs_data = cs_res.json()
+                scope = cs_data.get('scope', '')
+                user_id = cs_data.get('user_id', user_id)
+                if scope:
+                    print(f"  ✅ cloudstate에서 scope 획득: {scope}")
+        except Exception as e:
+            print(f"  ⚠️  cloudstate 조회 실패: {e}")
+
     if user_id:
         print(f"👤 가비아 계정: {user_id} (Scope: {scope})")
 
     if not scope:
-        print("⚠️  scope 쿠키를 찾을 수 없습니다. 브라우저에서 다시 로그인합니다.")
+        print("⚠️  scope를 찾을 수 없습니다. 브라우저에서 다시 로그인합니다.")
         session, cookies = get_cookies_via_playwright(force_login=True)
         user_id = cookies.get('user_id', '')
         for k, v in cookies.items():
@@ -240,8 +281,24 @@ def register_inbound_rule(port=DEFAULT_PORT, desc=None, ip=None):
                 if not user_id:
                     user_id = k.replace('_scope', '')
                 break
+        # 쿠키에서도 못 찾으면 cloudstate 재시도
         if not scope:
-            print("❌ 로그인 후에도 scope 쿠키를 찾을 수 없습니다.")
+            try:
+                cs_headers = {
+                    'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36',
+                    'Accept': 'application/json, text/plain, */*',
+                    'Referer': 'https://gcloud.gabia.com/',
+                }
+                cs_res = session.get('https://gcloudapi.gabia.com/cloud/api/cloudstate',
+                                     headers=cs_headers, timeout=10)
+                if cs_res.status_code == 200:
+                    cs_data = cs_res.json()
+                    scope = cs_data.get('scope', '')
+                    user_id = cs_data.get('user_id', user_id)
+            except Exception:
+                pass
+        if not scope:
+            print("❌ 로그인 후에도 scope를 찾을 수 없습니다.")
             sys.exit(1)
         print(f"👤 가비아 계정: {user_id} (Scope: {scope})")
 
