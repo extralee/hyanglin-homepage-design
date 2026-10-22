@@ -20,7 +20,7 @@
 | 4 | **향린 재정 시스템** | [finance.hyanglin.org](https://finance.hyanglin.org/) | 3000 | Host PM2 (Next.js) | Next.js | 지출결의서 및 재정 관리 (**비-Docker**) |
 | 5 | **향린 출석 관리** | [attn.hyanglin.org](https://attn.hyanglin.org/) | 3101 | attendance-web (Docker) | Next.js | 출석 관리 시스템 |
 | 6 | **법무법인오늘** | [법무법인오늘.com](https://www.xn--wh1b76ni4aba943jj2b.com/home/) | 8091 | cnblaw | XE (PHP 5.6) | 법무법인 오늘 (한글 도메인, 퓨니코드: xn--wh1b76ni4aba943jj2b.com) |
-| 7 | **시네마 버킷리스트** | [cinemabucketlist.com](https://www.cinemabucketlist.com/) | 8092 (+8090 PMA 전용) | cinemabucketlist-web | Next.js 15 | 신버전 메인 서비스 중. `/home`·`/schedule`·`/contents`·`/old-movies/`는 410 차단 관찰 중(#103), `/phpMyAdmin`만 레거시 XE(8090, moviediary)로 유지 |
+| 7 | **시네마 버킷리스트** | [cinemabucketlist.com](https://www.cinemabucketlist.com/) | 8092 | cinemabucketlist-web | Next.js 15 | 신버전 메인 서비스 중. 레거시 8090 moviediary 및 MySQL DB 완전 폐기 완료 (#103 종결) |
 
 ---
 
@@ -90,8 +90,8 @@
 8086 → 심원 아카이브 (Docker PHP)
 8087 → 안병무도서관 (Docker PHP)
 8088 → 로로브레인 (Docker PHP)
-8089 → 비북 (Docker PHP)
-8090 → 시네마 버킷리스트 phpMyAdmin 전용 (Docker PHP, 나머지 레거시 경로 410 차단 #103)
+8089 → 비북 (Docker PHP, 전용 DB 계정 분리 완료)
+8090 → (폐기) 시네마 버킷리스트 레거시 moviediary 폐기 완료 (#103 종결)
 8091 → 법무법인오늘 (Docker PHP)
 8092 → 시네마 버킷리스트 Next.js 메인 (Docker)
 8093 → ahn-library-web (nginx 미연결, 프로덕션 미서빙)

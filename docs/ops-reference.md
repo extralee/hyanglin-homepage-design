@@ -5,7 +5,7 @@
 > 디스크 구조, fstab, 커널·패키지 관리, 주요 이력 등은 반드시 그 문서를 먼저 확인하세요.
 > 이 문서는 Docker/Nginx/XE 애플리케이션 계층의 운영 절차에 집중합니다.
 >
-> 최종 업데이트: 2026-10-05
+> 최종 업데이트: 2026-10-22
 
 ---
 
@@ -22,7 +22,7 @@
 
 ## 2. Docker 컨테이너 맵
 
-> 2026-10-05 `docker ps` 실측 기준. 총 18개 컨테이너, 4개 compose 프로젝트.
+> 2026-10-22 실측 기준. 총 17개 컨테이너, 4개 compose 프로젝트.
 
 | 컨테이너 이름 | 이미지 | 포트 | 네트워크 | 역할 |
 |---|---|---|---|---|
@@ -39,10 +39,9 @@
 | `hyanglin-home-src-simwon-1` | `hyanglin-home-src-simwon` | `8086→80` | `hyanglin-home-src_default` | 심원 아카이브 |
 | `hyanglin-home-src-ahn-library-1` | `hyanglin-home-src-ahn-library` | `8087→80` | `hyanglin-home-src_default` | 안병무도서관 (레거시 서빙 중) |
 | `hyanglin-home-src-rorobrain-1` | `hyanglin-home-src-rorobrain` | `8088→80` | `hyanglin-home-src_default` | 로로브레인 |
-| `hyanglin-home-src-bbook-1` | `hyanglin-home-src-bbook` | `8089→80` | `hyanglin-home-src_default` | 비북 |
-| `hyanglin-home-src-moviediary-1` | `hyanglin-home-src-moviediary` | `8090→80` | `hyanglin-home-src_default` | 시네마버킷리스트 phpMyAdmin 전용 (레거시 경로 410 차단 관찰 #103, XE 유지 중) |
+| `hyanglin-home-src-bbook-1` | `hyanglin-home-src-bbook` | `8089→80` | `hyanglin-home-src_default` | 비북 (전용 DB 계정 `bbook_app` 분리 완료) |
 | `hyanglin-home-src-cnblaw-1` | `hyanglin-home-src-cnblaw` | `8091→80` | `hyanglin-home-src_default` | 법무법인오늘 |
-| `cinemabucketlist-web` | `cinemabucketlist-cinemabucketlist-web` | `8092→3000` | `cinemabucketlist_default` | 시네마버킷리스트 Next.js 메인 (서버 경로 `/home/extralee/cinemabucketlist`) |
+| `cinemabucketlist-web` | `cinemabucketlist-cinemabucketlist-web` | `8092→3000` | `cinemabucketlist_default` | 시네마버킷리스트 Next.js 메인 (레거시 8090 moviediary 폐기 완료, #103 종결) |
 | `ahn-library-web` | `ahn-library-new-ahn-library-web` | `8093→3000` | `ahn-library-new_default` | nginx 미연결, 프로덕션 미서빙 |
 
 ---
@@ -426,6 +425,7 @@ bash .agents/skills/health-check/scripts/health-check.sh 2
 | 2026-09-25 | 스왑 부족 및 MySQL hang | 1GB 스왑 고갈로 인한 메모리 압박 및 프로세스 hang | `/data/swapfile` 4GB 증설 (총 5GB 스왑 확보) | [#80](https://github.com/wonhyukc/hyanglin-legacy/issues/80) |
 | 2026-09-25 | NFS 캐시 락 교착 및 봇넷 폭주로 홈(8080) 다운 | 12개 도메인 이전 후 분산 봇넷 유입 + `/nas` NFS v3 파일 락(flock) 교착으로 154개 Apache 워커 잠식 | 1) XE 캐시 로컬 SSD 분리 마운트<br>2) Nginx L7 WAF 봇넷 필터링 및 7일 브라우저 캐싱<br>3) Apache MaxConnectionsPerChild 500 워커 교대제 적용 | [#79](https://github.com/wonhyukc/hyanglin-legacy/issues/79) |
 | 2026-09-25 | 텔레그램 실시간 장애 경보 구축 | 10분 주기 헬스체크 크론 및 FAIL 시 실시간 알림 연동 | 크론 스크립트 배포, 슈퍼그룹 Chat ID 연동, 실전 검증 | [#82](https://github.com/wonhyukc/hyanglin-legacy/issues/82) |
+| 2026-10-22 | PHP2Shell 보안 완화, 씨네마 폐기, 비북 DB 분리 | 1) PHP2Shell (CVE-2026-109618, CVE-2026-109619) 긴급 대응<br>2) 씨네마 레거시(8090) 방치 및 백업 부재<br>3) MySQL root 공용 사용으로 인한 수평 이동 위험 | 1) 공유 `php.ini`에 `session.upload_progress.enabled = 0` 반영 및 12개 컨테이너 재시작<br>2) 씨네마 moviediary DB(6.4MB) 및 소스(68MB) NAS 영구 덤프 백업 후 8090 컨테이너/DB 완전 폐기 (#103 종결)<br>3) 도서출판b(bbook) 전용 계정(`bbook_app`) 분리 및 최소 권한 부여, `.env` 안전 보관<br>4) 헬스체크 스크립트 8090 항목 정리 및 실서버 배포 (PASS=16) | [#112](https://github.com/wonhyukc/hyanglin-legacy/issues/112), [#103](https://github.com/wonhyukc/hyanglin-legacy/issues/103), [#102](https://github.com/wonhyukc/hyanglin-legacy/issues/102) |
 
 ---
 
