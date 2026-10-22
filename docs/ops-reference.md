@@ -30,7 +30,7 @@
 | `hyanglin-home-infra-certbot-1` | `certbot/certbot` | - | `hyanglin-home-infra_default` | Let's Encrypt 인증서 |
 | `hyanglin-home-infra-legacy-mysql-1` | `mysql:5.7` | `127.0.0.1:3307→3306` | `hyanglin-home-infra_default` | MySQL 5.7 컨테이너 (상세 §6 참조) |
 | `pgsql` | `postgres:15-alpine` | `5432` | `bridge` | PostgreSQL (재정·시네마버킷리스트용) |
-| `hyanglin-home-src-web-1` | `hyanglin-home-src-web` | `8080→80` | `hyanglin-home-src_default` | PHP 5.6 XE 메인 홈페이지 |
+| `hyanglin-home-src-web-1` | `hyanglin-home-src-web` | `8080→80` | `hyanglin-home-src_default` | PHP 5.6 XE 메인 홈페이지 (전용 DB 계정 `hyanglin_app` 분리 완료) |
 | `hyanglin-home-src-ongallery-1` | `hyanglin-home-src-ongallery` | `8081→80` | `hyanglin-home-src_default` | 이양노 갤러리 |
 | `hyanglin-home-src-parkhk-1` | `hyanglin-home-src-parkhk` | `8082→80` | `hyanglin-home-src_default` | 박형규 기념사업회 |
 | `hyanglin-home-src-haerangart-1` | `hyanglin-home-src-haerangart` | `8083→80` | `hyanglin-home-src_default` | 해랑 |
