@@ -374,10 +374,10 @@ if [[ "$STAGE" == "2" || "$STAGE" == "all" ]]; then
     check_ssl "$s_ssl" "${s_name} SSL"
   done
 
-  # 시네마 버킷리스트 레거시 경로 차단 확인 (#103 관찰: 외부 410 기대)
+  # 시네마 버킷리스트 레거시 경로 차단 확인 (8090 폐기 완료, 외부 410 정상 응답 기대)
   legacy_ext=$(curl -s -k -o /dev/null -w '%{http_code}' --max-time 15 "https://www.cinemabucketlist.com/home/" 2>/dev/null || echo "000")
   if [[ "$legacy_ext" == "410" ]]; then
-    result PASS "시네마 버킷리스트(레거시 차단)" "HTTP 410 차단 정상 (#103 관찰 중)"
+    result PASS "시네마 버킷리스트(레거시 차단)" "HTTP 410 차단 정상 (8090 폐기 완료)"
   else
     result FAIL "시네마 버킷리스트(레거시 차단)" "외부 HTTP ${legacy_ext} (410 기대)"
   fi
