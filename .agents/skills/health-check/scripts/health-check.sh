@@ -303,15 +303,32 @@ else
 fi
 
 # 3. 출석체크 — 인증 접근 (200)
+# auth-guard.php는 PHPSESSID 쿠키 → xe_session.session_key → member_srl → 권한 체크 순서.
+# 정규식 /^[a-zA-Z0-9,-]{22,256}$/ 로 세션키를 검증하므로 영숫자만 사용해야 함.
+# 기존 관리자 세션이 없으면 임시 세션을 xe_session에 INSERT → 테스트 → DELETE.
 session_key=$($SSH_CMD "$REMOTE_DOCKER"' exec hyanglin-home-src-web-1 php -r '"'"'
 define("__XE__", true);
 include("/var/www/html/files/config/db.config.php");
 $c = @mysql_connect($db_info->master_db["db_hostname"], $db_info->master_db["db_userid"], $db_info->master_db["db_password"]);
 @mysql_select_db($db_info->master_db["db_database"], $c);
+
+// 1) 기존 관리자 활성 세션 조회
 $r = @mysql_query("SELECT s.session_key FROM xe_session s JOIN xe_member m ON s.member_srl = m.member_srl WHERE (m.is_admin = \"Y\" OR s.member_srl IN (SELECT member_srl FROM xe_member_group_member WHERE group_srl IN (1,629,630))) AND s.member_srl > 0 ORDER BY s.last_update DESC LIMIT 1", $c);
 $row = @mysql_fetch_assoc($r);
-echo $row ? $row["session_key"] : "";
+if ($row) { echo $row["session_key"]; exit; }
+
+// 2) 세션 없으면 임시 관리자 세션 생성 (영숫자만, auth-guard 정규식 통과용)
+$key = "hc" . md5(uniqid(mt_rand(), true));
+$now = date("YmdHis");
+$exp = date("YmdHis", time() + 120);
+@mysql_query("INSERT INTO xe_session (session_key, member_srl, expired, val, ipaddress, last_update, cur_mid) VALUES (\"$key\", 4, \"$exp\", \"\", \"127.0.0.1\", \"$now\", \"\")", $c);
+echo $key;
 '"'" 2>/dev/null || echo "")
+
+HC_CREATED_SESSION=""
+if [[ "$session_key" == hc* ]] && [[ ${#session_key} -gt 30 ]]; then
+  HC_CREATED_SESSION="$session_key"
+fi
 
 if [[ -n "$session_key" ]]; then
   auth_code=$($SSH_CMD "curl -s -o /dev/null -w '%{http_code}' --max-time 10 --cookie 'PHPSESSID=${session_key}' 'http://localhost:8080/contents/member-list.php'" 2>/dev/null || echo "000")
@@ -320,8 +337,19 @@ if [[ -n "$session_key" ]]; then
   else
     result FAIL "향린 출석체크 (인증)" "HTTP ${auth_code} (200 기대)"
   fi
+
+  # 임시 생성 세션 즉시 삭제
+  if [[ -n "$HC_CREATED_SESSION" ]]; then
+    $SSH_CMD "$REMOTE_DOCKER"' exec hyanglin-home-src-web-1 php -r '"'"'
+define("__XE__", true);
+include("/var/www/html/files/config/db.config.php");
+$c = @mysql_connect($db_info->master_db["db_hostname"], $db_info->master_db["db_userid"], $db_info->master_db["db_password"]);
+@mysql_select_db($db_info->master_db["db_database"], $c);
+@mysql_query("DELETE FROM xe_session WHERE session_key=\"'"$HC_CREATED_SESSION"'\"", $c);
+'"'" 2>/dev/null
+  fi
 else
-  result WARN "향린 출석체크 (인증)" "유효한 관리자 세션 없음 (미검증)"
+  result WARN "향린 출석체크 (인증)" "관리자 세션 생성 실패 (미검증)"
 fi
 
 # 4. 향린 SSL 인증서
