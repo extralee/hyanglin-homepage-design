@@ -35,10 +35,36 @@ LOG="/data/log/health-check.log"
 
 now() { date '+%Y-%m-%d %H:%M KST'; }
 
+# ── HTTP 상태 코드 조회 (타임아웃 시 000 반환, 중복 방지) ──
+# curl 타임아웃/실패 시 stdout에 '000'이 출력되고 || echo "000"도 실행되어
+# '000000'이 되는 버그를 방지하기 위해 임시 변수로 분리한다.
+http_check() {
+  local url="$1"
+  local _code
+  _code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 "$url" 2>/dev/null) || _code="000"
+  echo "$_code"
+}
+
+# ── HTTP 상태 코드 조회 + 1회 재시도 ───────────
+# 첫 번째 실패 시 5초 대기 후 1회 재시도하여 순간 지연으로 인한 오탐(false alarm)을 방지한다.
+http_check_with_retry() {
+  local url="$1"
+  local code
+  code=$(http_check "$url")
+  if [[ "$code" == "200" || "$code" == "301" || "$code" == "302" ]]; then
+    echo "$code"
+    return
+  fi
+  # 첫 번째 실패 → 5초 대기 후 1회 재시도
+  sleep 5
+  code=$(http_check "$url")
+  echo "$code"
+}
+
 # ── 웹 엔드포인트 점검 ─────────────────────────
 for entry in "${SITES[@]}"; do
   IFS="|" read -r name port path <<< "$entry"
-  code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 "http://localhost:${port}${path}" 2>/dev/null || echo "000")
+  code=$(http_check_with_retry "http://localhost:${port}${path}")
   if [[ "$code" == "200" || "$code" == "301" || "$code" == "302" ]]; then
     PASS=$((PASS+1))
   else
@@ -48,7 +74,7 @@ for entry in "${SITES[@]}"; do
 done
 
 # ── 향린 재정 PM2 (포트 3000) ──────────────────
-fin_code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 "http://localhost:3000/" 2>/dev/null || echo "000")
+fin_code=$(http_check_with_retry "http://localhost:3000/")
 if [[ "$fin_code" == "200" || "$fin_code" == "301" || "$fin_code" == "302" ]]; then
   PASS=$((PASS+1))
 else
