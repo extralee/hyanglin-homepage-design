@@ -12,9 +12,10 @@ mkdir -p "$LOG_DIR"
 
 echo "[$(date '+%Y-%m-%d %H:%M:%S')] === Docker 정기 유지보수 시작 ===" >> "$LOG_FILE"
 
-# 1. 7일(168시간) 이상 지난 미사용 빌드 캐시 정리
-echo "[$(date '+%Y-%m-%d %H:%M:%S')] 1. 빌드 캐시 정리 (7일 이상 경과)" >> "$LOG_FILE"
-docker builder prune -a -f --filter "until=168h" >> "$LOG_FILE" 2>&1
+# 1. 3일(72시간) 이상 지난 미사용 빌드 캐시 정리
+#    (기존 7일 보관 → 3일 단축: 33GB 누적 인시던트 방지, #105)
+echo "[$(date '+%Y-%m-%d %H:%M:%S')] 1. 빌드 캐시 정리 (3일 이상 경과)" >> "$LOG_FILE"
+docker builder prune -a -f --filter "until=72h" >> "$LOG_FILE" 2>&1
 
 # 2. 미참조 댕글링(dangling) 이미지 정리
 echo "[$(date '+%Y-%m-%d %H:%M:%S')] 2. 댕글링 이미지 정리" >> "$LOG_FILE"
