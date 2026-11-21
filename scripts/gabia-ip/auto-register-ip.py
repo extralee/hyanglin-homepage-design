@@ -41,8 +41,8 @@ def get_public_ip():
     for url in ipv4_services:
         try:
             result = subprocess.run(
-                ["curl", "-4", "-s", "--max-time", "5", url],
-                capture_output=True, text=True, timeout=10
+                ["curl", "-4", "-s", "--max-time", "15", url],
+                capture_output=True, text=True, timeout=20
             )
             ip = result.stdout.strip()
             if ip and ':' not in ip:
@@ -136,9 +136,9 @@ def get_cookies_via_playwright(force_login=False):
                 context.close()
                 # force_login 모드로 아래 코드 블록으로 fall-through
             else:
-                # scope 쿠키가 JS로 설정될 때까지 최대 15초 대기
+                # scope 쿠키가 JS로 설정될 때까지 최대 30초 대기
                 # (cloudstate API 호출 → JS 처리 → 쿠키 설정까지 시간이 필요)
-                for _ in range(15):
+                for _ in range(30):
                     cookies = context.cookies()
                     cdict = {c["name"]: c["value"] for c in cookies if "gabia" in c.get("domain", "")}
                     if any(k.endswith('_scope') for k in cdict):
@@ -197,9 +197,9 @@ def get_cookies_via_playwright(force_login=False):
         print("✅ 로그인 확인! 세션을 저장합니다.")
 
         # gCloud 방화벽 페이지를 다시 로드하여 user_id/scope 쿠키 생성 대기
-        page.goto(GCLOUD_URL, wait_until="networkidle", timeout=15000)
-        # scope 쿠키가 JS로 설정될 때까지 최대 10초 대기
-        for _ in range(10):
+        page.goto(GCLOUD_URL, wait_until="domcontentloaded", timeout=60000)
+        # scope 쿠키가 JS로 설정될 때까지 최대 30초 대기
+        for _ in range(30):
             all_cookies = context.cookies()
             cookies_dict = {c["name"]: c["value"] for c in all_cookies if "gabia" in c.get("domain", "")}
             if any(k.endswith('_scope') for k in cookies_dict):
@@ -258,7 +258,7 @@ def register_inbound_rule(port=DEFAULT_PORT, desc=None, ip=None):
                 'Referer': 'https://gcloud.gabia.com/',
             }
             cs_res = session.get('https://gcloudapi.gabia.com/cloud/api/cloudstate',
-                                 headers=cs_headers, timeout=10)
+                                 headers=cs_headers, timeout=30)
             if cs_res.status_code == 200:
                 cs_data = cs_res.json()
                 scope = cs_data.get('scope', '')
@@ -290,7 +290,7 @@ def register_inbound_rule(port=DEFAULT_PORT, desc=None, ip=None):
                     'Referer': 'https://gcloud.gabia.com/',
                 }
                 cs_res = session.get('https://gcloudapi.gabia.com/cloud/api/cloudstate',
-                                     headers=cs_headers, timeout=10)
+                                     headers=cs_headers, timeout=30)
                 if cs_res.status_code == 200:
                     cs_data = cs_res.json()
                     scope = cs_data.get('scope', '')
