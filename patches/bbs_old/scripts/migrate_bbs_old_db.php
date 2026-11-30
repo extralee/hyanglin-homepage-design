@@ -244,17 +244,28 @@ foreach ($stmtAll as $m) {
         }
     }
 
-    // C) skin_vars->comment->value cleanup (171 boards)
+    // C) skin_vars->comment cleanup (171 boards; handles both string $sv->comment and object $sv->comment->value)
     if (!empty($newSkinVars) && (stripos($newSkinVars, 'flash') !== false || stripos($newSkinVars, '.swf') !== false || stripos($newSkinVars, '/img/') !== false)) {
         $sv = @unserialize($newSkinVars);
-        if (is_object($sv) && isset($sv->comment) && is_object($sv->comment) && isset($sv->comment->value)) {
-            $origComment = $sv->comment->value;
-            $cleanedComment = cleanBoardFragment($origComment, $title);
-            if ($cleanedComment !== $origComment) {
-                $sv->comment->value = $cleanedComment;
-                $newSkinVars = serialize($sv);
-                $changed = true;
-                $skinVarUpdates++;
+        if (is_object($sv) && isset($sv->comment)) {
+            if (is_string($sv->comment)) {
+                $origComment = $sv->comment;
+                $cleanedComment = cleanBoardFragment($origComment, $title);
+                if ($cleanedComment !== $origComment) {
+                    $sv->comment = $cleanedComment;
+                    $newSkinVars = serialize($sv);
+                    $changed = true;
+                    $skinVarUpdates++;
+                }
+            } elseif (is_object($sv->comment) && isset($sv->comment->value) && is_string($sv->comment->value)) {
+                $origComment = $sv->comment->value;
+                $cleanedComment = cleanBoardFragment($origComment, $title);
+                if ($cleanedComment !== $origComment) {
+                    $sv->comment->value = $cleanedComment;
+                    $newSkinVars = serialize($sv);
+                    $changed = true;
+                    $skinVarUpdates++;
+                }
             }
         }
     }
@@ -282,7 +293,10 @@ if (!$dryRun) {
     file_put_contents($backupPath, json_encode($backup, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT));
     echo "Saved DB backup to: $backupPath\n";
 
-    // 3. Regenerate XE Menu Cache (menu_srl = 77)
+    // 3. Regenerate XE Menu Cache (menu_srl = 77) with proper HTTP host context
+    $_SERVER['HTTP_HOST'] = 'www.hyanglin.org';
+    $_SERVER['REQUEST_URI'] = '/bbs_old/';
+    $_SERVER['SCRIPT_NAME'] = '/bbs_old/index.php';
     chdir($bbsRoot);
     require_once $bbsRoot . '/config/config.inc.php';
     $oContext = &Context::getInstance();

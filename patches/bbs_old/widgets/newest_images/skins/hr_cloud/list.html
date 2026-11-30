@@ -11,22 +11,21 @@
     <span class="more">new images</span>
 
     <!--@if(count($widget_info->document_list))-->
-    {@
-        shuffle($widget_info->document_list);
-        $width = $widget_info->thumbnail_width ? $widget_info->thumbnail_width : 54;
-        $height = $widget_info->thumbnail_height ? $widget_info->thumbnail_height : 54;
-        $image = array();
-        $url = array();
-        foreach($widget_info->document_list as $_doc) {
-            if(!$_doc || !$_doc->document_srl) continue;
-            $_thumb = $_doc->getThumbnail($width*2, $height*2, $widget_info->thumbnail_type);
-            if($_thumb && trim($_thumb) !== '') {
-                $image[] = $_thumb;
-                $url[] = 'href="' . getUrl('', 'document_srl', $_doc->document_srl) . '"';
-                if(count($image) >= 14) break;
-            }
-        }
-    }
+    {@ shuffle($widget_info->document_list)}
+    {@ $width = $widget_info->thumbnail_width ? $widget_info->thumbnail_width : "54"}
+    {@ $height = $widget_info->thumbnail_height ? $widget_info->thumbnail_height : "54"}
+    {@ $image = array()}
+    {@ $url = array()}
+    <!--@foreach($widget_info->document_list as $_k => $_doc)-->
+        <!--@if($_doc && $_doc->document_srl && count($image) < 14)-->
+            {@ $_thumb = $_doc->getThumbnail($width*2, $height*2, $widget_info->thumbnail_type)}
+            <!--@if($_thumb)-->
+                {@ $image[] = $_thumb}
+                {@ $url[] = "href=\"".getUrl('','document_srl',$_doc->document_srl)."\""}
+            <!--@end-->
+        <!--@end-->
+    <!--@end-->
+
     <!--@if(count($image))-->
 	<table cellpadding="0" cellspacing="0" border="0">
 		<tbody>
