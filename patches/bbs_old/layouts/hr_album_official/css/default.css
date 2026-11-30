@@ -1,0 +1,141 @@
+@charset "utf-8";
+/*
+NHN UIT Lab. WebStandardization Team (http://html.nhndesign.com/)
+Updated for Issue #118: HTML/CSS GNB Dropdown & Broken Background Cleanup (2-Column Wide Layout)
+*/
+
+/* Site Layout - Body Wrap */
+body { background:#FFFFFF url(../images/default/bgBody.gif) repeat-x left top; }
+#bodyWrap { width:1015px; margin:1.5em auto 0 auto; }
+
+/* Site Layout - Header */
+#header { position:relative; width:1015px; height:90px; background:url(../images/default/bgHeader.jpg) no-repeat right top; margin-bottom:10px; z-index:500;}
+#header h1 { position:absolute; top:2px; left:25px;}
+#header h2 { display:inline; position:absolute; top:12px; left:255px; color:#666666; font:9pt Gulim, AppleGothic, Sans-serif;}
+#header h3 { display:inline; position:absolute; top:32px; left:255px; color:#1F7410; font:9pt Gulim, AppleGothic, Sans-serif;}
+#header h4 { display:inline; position:absolute; top:35px; left:463px; color:#666666; font:9pt Gulim, AppleGothic, Sans-serif;}
+#header .st { color:#7b903c;}
+#language { position:absolute; top:18px; right:19px; z-index:100;}
+#language strong { color:#ffffff; font:.75em Tahoma; margin-right:3px;}
+#language a img { vertical-align:-5px;}
+#language ul { position:absolute; top:15px; right:0px; display:none; border:1px solid #b23628; background:#de4332;}
+#language ul li { list-style:none; }
+#language ul li a { display:block; width:61px; padding:3px 8px; font:9px Tahoma; color:#ffffff; text-decoration:none;}
+#language ul li a:hover { background:#bc4032;}
+
+#it_search_form { position:absolute; top:50px; right:15px;}
+#it_search_form .input { border:1px solid #bc4032; height:17px; width:120px; color:#888888; font-size:.9em;} 
+#it_search_form .submit_button { width:1px; height:1px; visibility:hidden; }
+
+/* GNB + Dropdown Menu (Replaces hr_menu.swf) */
+#gnb { position:absolute; top:52px; left:8px; height:38px; overflow:visible; white-space:nowrap; margin:0; padding:0; z-index:510;}
+#gnb > li { float:left; list-style:none; background:url(../images/default/bgGnbVr.gif) no-repeat left center; padding-left:2px; position:relative; white-space:nowrap;}
+#gnb > li:first-child { background:none; padding-left:0; }
+#gnb > li > a { display:block; float:left; padding:13px 16px 0 16px; height:25px; color:#f0f4ea; font-weight:bold; font-size:12px; white-space:nowrap; text-decoration:none; letter-spacing:-0.3px; }
+#gnb > li > a:hover,
+#gnb > li > a:focus,
+#gnb > li.open > a { color:#E9EB94; }
+#gnb > li.on > a { color:#D6F2B8; background:url(../images/default/bgGnbOn.gif) no-repeat center top;}
+
+#gnb .gnb-dropdown { display:none; position:absolute; top:38px; left:0; min-width:168px; max-height:420px; overflow-y:auto; margin:0; padding:5px 0; background:#ffffff; border:1px solid #5d7a34; border-top:2px solid #86a644; box-shadow:0 4px 12px rgba(0,0,0,0.18); z-index:1000; }
+#gnb > li:hover > .gnb-dropdown,
+#gnb > li.open > .gnb-dropdown { display:block; }
+#gnb .gnb-dropdown li { float:none; list-style:none; background:none; padding:0; margin:0; left:0; border-bottom:1px solid #f1f4ec; }
+#gnb .gnb-dropdown li:last-child { border-bottom:none; }
+#gnb .gnb-dropdown li a { display:block; float:none; height:auto; padding:6px 14px; color:#333333; font-weight:normal; font-size:12px; line-height:1.35; background:none; text-decoration:none; white-space:nowrap; }
+#gnb .gnb-dropdown li a:hover,
+#gnb .gnb-dropdown li a:focus { background:#eff6cc; color:#1F5E1B; font-weight:bold; }
+#gnb .gnb-dropdown li.on a { background:#2C7A30; color:#ffffff; font-weight:bold; }
+
+#isSearch { position:absolute; top:61px; right:15px; width:214px; text-align:right; z-index:520;}
+#isSearch .searchOrder { display:none;}
+#isSearch .checked { position:absolute; left:0; top:0; text-align:left; display:block; padding:5px 0 0 5px; width:64px; height:14px; background:url(../images/default/bgSearchTerm.gif) no-repeat; font:11px "돋움", Dotum, "굴림", Gulim, AppleGothic, Sans-serif; color:#ffffff; line-height:normal;}
+*:first-child+html #isSearch .checked { top:1px; }
+#isSearch ul { display:none; position:absolute; left:0; top:18px; padding:2px 0 3px 0; text-align:left; border:1px solid #919898; background:#536c6d; z-index:600;}
+#isSearch ul li { width:67px; height:18px; list-style:none; }
+#isSearch ul li input { display:none;}
+#isSearch ul li label { display:block; padding:4px 0 0 4px; width:63px; height:15px; font:11px "돋움", Dotum, "굴림", Gulim, AppleGothic, Sans-serif; color:#ffffff;}
+#isSearch ul li label.on { background:#455a5b; }
+#isSearch ul li label:hover,
+#isSearch ul li label:focus { background:#455a5b;}
+#isSearch .inputText { vertical-align:middle; position:relative; top:0; _top:-1px; left:1px; padding:3px 3px 1px 3px; width:94px; height:13px; color:#000000; border:1px solid #8E8E8D; background-color:#C0C0C0; }
+#isSearch .inputText:hover,
+#isSearch .inputText:focus { border:1px solid #B0B0AF; background-color:#A9A4A3; }
+*:first-child+html body#default #isSearch .inputText { position:relative; top:-1px;}
+#isSearch .submit { vertical-align:middle; _position:relative; _top:-1px;}
+*:first-child+html body#default #isSearch .submit { position:relative; top:-1px;}
+
+/* Site Layout - Content Body */
+#contentBody { position:relative; width:1015px; padding-bottom:30px; overflow:hidden; background:url(../images/default/bgContentBody.gif) repeat-y left top; border-bottom:1px solid #dddddd; z-index:1;}
+#contentText { position:relative; width:1015px; padding-bottom:30px; overflow:hidden; background:url(../images/default/bgContentBody.gif) repeat-y left top; line-height:170%; border-bottom:1px solid #dddddd;}
+
+/* Site Layout - Column Left */
+#columnLeft { position:relative; width:201px; float:left;}
+#columnLeft .mask { width:201px; height:5px; background:#ffffff; display:block; clear:both;}
+
+/* Left Sub Menu (LNB) */
+#lnb { border-top:1px solid #ffffff; padding:0px 0px; width:200px; margin-bottom:4px;}
+#lnb li { padding-bottom:3px; list-style:none; }
+#lnb li a { padding:4px 2px 2px 10px; width:186px; display:block; border:1px solid #e8e8e8; background:url(../images/default/bgLnbOff.gif) repeat-x; color:#3e3e3e; position:relative; z-index:10; text-decoration:none;}
+#lnb li a:hover,
+#lnb li a:focus { color:#0E4B0C; background:url(../images/default/bgLnbOff.gif) repeat-x; border:1px solid #0E4B0C;}
+#lnb li.on > a { color:#ffffff; background:#2C7A30; border:1px solid #2C7A30;}
+#lnb li.on > a:hover,
+#lnb li.on > a:focus { font-weight:normal;}
+#lnb .lnb-toggle { display:inline-block; width:12px; text-align:center; font-weight:bold; cursor:pointer; }
+#lnb li ul { display:none; position:relative; width:194px; padding:0 3px; border-top:1px solid #ffffff; overflow:hidden;}
+#lnb li.on ul,
+#lnb li.open ul { display:block;}
+#lnb li ul li { padding:0 0 0 15px; border-top:1px solid #f2f2f2; position:relative; top:-1px;}
+#lnb li ul li a { padding:4px 2px 2px 10px; width:167px; color:#555555 !important; border:1px solid #ffffff; background:url(../images/default/bgLnbOff2.gif) repeat-x !important; }
+#lnb li ul li a:hover,
+#lnb li ul li a:focus { font-weight:normal !important; color:#c80000 !important; border:1px solid #c80000;}
+#lnb li ul li.on a { color:#000000 !important; font-weight:bold !important; background:#c8ecb8 !important; border:1px solid #1C9E18;}
+#lnb li.menuBt {position:relative; width:100%; height:12px; background:url(../images/default/menuBt.jpg) no-repeat; }
+#menuTop {position:relative; width:100%; height:12px; background:url(../images/default/menuTop.jpg) no-repeat; margin-bottom:0px;}
+#menuTop li { list-style:none; color:#ffffff; line-height:15pt;}
+#menuTop li .b1 { color:#8AD955; }
+#menuTop li .b2 { color:#B4E792; }
+#menuTop li .b3 { color:#DCF3CD; }
+
+/* Site Layout - Column Right */
+#columnRight { width:805px; float:right; overflow:hidden; margin-left:7px;}
+#visualArea { width:805px; height:200px; background:#f5f5f5; margin-bottom:2.5em; position:relative; left:-15px; margin-right:-15px; margin-left:7px;}
+#content { width:100%; overflow:hidden;}
+
+/* Site Layout - Footer */
+#footer { border-top:3px solid #f4f4f4; text-align:center; padding:2em 0 4em; clear:both;}
+#footer li { display:inline; padding:0 .6em 0 1em; background:url(../images/default/vrType1.gif) no-repeat left center;}
+#footer li.first-child { background:none;}
+#footer li a { color:#666666; font:.9em "돋움", Dotum, "굴림", Gulim, AppleGothic, Sans-serif;}
+#footer li a:hover { color:#1F5E1B; text-decoration:underline !important;}
+#footer li address { display:inline; text-decoration:none; color:#666666; }
+#footer li span { display:inline; text-decoration:none; color:#333333; }
+
+/* churchGuide */
+#churchGuide { position:relative; float:left; width:200px; height:183px; background:#eff6cc; padding: 3px 0 0 0; margin:3px 0 2px 0;}
+#churchGuide li { list-style:none; color:#3D4E2C; line-height:15pt; margin:0; padding-left:5px;}
+#churchGuide li a { text-decoration:none; list-style:none; color:#3D4E2C; line-height:15pt;}
+#churchGuide .title { width:190px; height:18px; background:#B7CD74; padding:5px 0 0 10px; font-size:8pt; color:#FFFFFF;}
+#churchGuide li .bu { color:#D25009; }
+#churchGuide li .ti { color:#008000; }
+
+/* leftPop */
+#leftPop { width:200px; text-align:left; padding:3px 0 0 0;}
+#leftPop li { font-weight:bold; list-style:none; color:#000000; line-height:15pt;}
+#leftPop li a { font-weight:bold; list-style:none; color:#000000; line-height:15pt;}
+#leftPop .title { width:190px; height:18px; background:#000000; padding:5px 0 0 10px; font-size:8pt; color:#FFFFFF;}
+#leftPop li .bu { color:#D25009; }
+#leftPop li .ti { color:#008000; }
+
+/* gotoSite */
+#gotoSite { width:200px; height:175px; padding:0; margin:0; background:#eff6cc; clear:both; }
+#gotoSite li { list-style:none; color:#3D4E2C; line-height:13pt; padding-left:5px; margin:0; }
+#gotoSite li a { text-decoration:none; list-style:none; color:#3D4E2C; line-height:13pt;}
+#gotoSite li .bu { color:#CCCCCC; }
+#gotoSite li.title { font-size:8pt; color:#E86300; padding-top:4px; }
+#gotoSite li.title .more{ font-size:8pt; color:#999999; }
+
+/* thisWeek */
+#thisWeek { position:relative; float:right; width:200px; height:20px; background:#96B340; padding:3px 0 0 0;}
+#thisWeek li { list-style:none; color:#ffffff; line-height:15pt; padding:0;}

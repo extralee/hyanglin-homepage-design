@@ -1,0 +1,91 @@
+<!-- 설정된 컬러셋의 종류에 따라서 css파일을 import 합니다 -->
+
+<!--@if($colorset=="normal"||!$colorset)-->
+    <!--%import("css/normal.css")-->
+<!--@end-->
+
+<div class="imgcloudoutline">
+    <!--@if($widget_info->module_name)-->
+        <a href="{getUrl('','mid',$widget_info->module_name)}" class="more">more</a>
+    <!--@end-->
+    <span class="more">new images</span>
+
+    <!--@if(count($widget_info->document_list))-->
+    {@
+        shuffle($widget_info->document_list);
+        $width = $widget_info->thumbnail_width ? $widget_info->thumbnail_width : 54;
+        $height = $widget_info->thumbnail_height ? $widget_info->thumbnail_height : 54;
+        $image = array();
+        $url = array();
+        foreach($widget_info->document_list as $_doc) {
+            if(!$_doc || !$_doc->document_srl) continue;
+            $_thumb = $_doc->getThumbnail($width*2, $height*2, $widget_info->thumbnail_type);
+            if($_thumb && trim($_thumb) !== '') {
+                $image[] = $_thumb;
+                $url[] = 'href="' . getUrl('', 'document_srl', $_doc->document_srl) . '"';
+                if(count($image) >= 14) break;
+            }
+        }
+    }
+    <!--@if(count($image))-->
+	<table cellpadding="0" cellspacing="0" border="0">
+		<tbody>
+		<tr valign="middle">
+			<td colspan="2" rowspan="2">
+				<!--@if($image[0])--><div class="imgcloudbig"><a {$url[0]}><img align="absmiddle" class="cloudimg" src="{$image[0]}" width="{$width*2+4}" height="{$height*2+4}" alt="" /></a></div><!--@end-->
+			</td>
+			<td>
+				<!--@if($image[1])--><div class="imgcloud"><a {$url[1]}><img align="absmiddle" class="cloudimg" src="{$image[1]}" width="{$width}" height="{$height}" alt="" /></a></div><!--@end-->
+			</td>
+			<td>
+				<!--@if($image[2])--><div class="imgcloud"><a {$url[2]}><img align="absmiddle" class="cloudimg" src="{$image[2]}" width="{$width}" height="{$height}" alt="" /></a></div><!--@end-->
+			</td>
+			<td>
+				<!--@if($image[3])--><div class="imgcloud"><a {$url[3]}><img align="absmiddle" class="cloudimg" src="{$image[3]}" width="{$width}" height="{$height}" alt="" /></a></div><!--@end-->
+			</td>
+		</tr>
+
+		<tr>
+			<td>
+				<!--@if($image[4])--><div class="imgcloud"><a {$url[4]}><img align="absmiddle" class="cloudimg" src="{$image[4]}" width="{$width}" height="{$height}" alt="" /></a></div><!--@end-->
+			</td>
+			<td>
+				<!--@if($image[5])--><div class="imgcloud"><a {$url[5]}><img align="absmiddle" class="cloudimg" src="{$image[5]}" width="{$width}" height="{$height}" alt="" /></a></div><!--@end-->
+			</td>
+			<td>
+				<!--@if($image[6])--><div class="imgcloud"><a {$url[6]}><img align="absmiddle" class="cloudimg" src="{$image[6]}" width="{$width}" height="{$height}" alt="" /></a></div><!--@end-->
+			</td>
+		</tr>
+
+		<tr valign="middle">
+			<td>
+				<!--@if($image[7])--><div class="imgcloud"><a {$url[7]}><img align="absmiddle" class="cloudimg" src="{$image[7]}" width="{$width}" height="{$height}" alt="" /></a></div><!--@end-->
+			</td>
+			<td>
+				<!--@if($image[8])--><div class="imgcloud"><a {$url[8]}><img align="absmiddle" class="cloudimg" src="{$image[8]}" width="{$width}" height="{$height}" alt="" /></a></div><!--@end-->
+			</td>
+			<td>
+				<!--@if($image[9])--><div class="imgcloud"><a {$url[9]}><img align="absmiddle" class="cloudimg" src="{$image[9]}" width="{$width}" height="{$height}" alt="" /></a></div><!--@end-->
+			</td>
+			<td colspan="2" rowspan="2">
+				<!--@if($image[10])--><div class="imgcloudbig"><a {$url[10]}><img align="absmiddle" class="cloudimg" src="{$image[10]}" width="{$width*2+4}" height="{$height*2+4}" alt="" /></a></div><!--@end-->
+			</td>
+		</tr>
+
+		<tr>
+			<td>
+				<!--@if($image[11])--><div class="imgcloud"><a {$url[11]}><img align="absmiddle" class="cloudimg" src="{$image[11]}" width="{$width}" height="{$height}" alt="" /></a></div><!--@end-->
+			</td>
+			<td>
+				<!--@if($image[12])--><div class="imgcloud"><a {$url[12]}><img align="absmiddle" class="cloudimg" src="{$image[12]}" width="{$width}" height="{$height}" alt="" /></a></div><!--@end-->
+			</td>
+			<td>
+				<!--@if($image[13])--><div class="imgcloud"><a {$url[13]}><img align="absmiddle" class="cloudimg" src="{$image[13]}" width="{$width}" height="{$height}" alt="" /></a></div><!--@end-->
+			</td>
+		</tr>
+
+		</tbody>
+	</table>
+    <!--@end-->
+    <!--@end-->
+</div>

@@ -1,0 +1,21 @@
+<style type="text/css">
+.hr-counter-widget { width:196px; margin:6px auto 0 auto; border:1px solid #d5e2b0; background:#f7fae9; padding:6px 0; font-family:Tahoma, "돋움", Dotum, sans-serif; font-size:11px; color:#3d4e2c; }
+.hr-counter-widget ul { margin:0; padding:0 10px; list-style:none; }
+.hr-counter-widget li { display:flex; justify-content:space-between; line-height:18px; border-bottom:1px dotted #dfe9c3; }
+.hr-counter-widget li:last-child { border-bottom:none; }
+.hr-counter-widget li span { color:#627548; }
+.hr-counter-widget li strong { color:#2c5e1a; font-weight:bold; }
+</style>
+<div class="hr-counter-widget">
+    <ul>
+        <!--@if($total_counter)-->
+        <li><span>Total</span><strong>{number_format($total_counter->unique_visitor)}</strong></li>
+        <!--@end-->
+        <!--@if($today_counter)-->
+        <li><span>Today</span><strong>{number_format($today_counter->unique_visitor)}</strong></li>
+        <!--@end-->
+        <!--@if($yesterday_counter)-->
+        <li><span>Yesterday</span><strong>{number_format($yesterday_counter->unique_visitor)}</strong></li>
+        <!--@end-->
+    </ul>
+</div>

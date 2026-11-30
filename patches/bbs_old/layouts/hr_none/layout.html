@@ -1,0 +1,30 @@
+<!-- js 파일 import -->
+<!--%import("js/xe_official.js")-->
+
+<!-- 레이아웃과 연동될 css 파일 import -->
+<!--@if($layout_info->colorset == "white")-->
+    <!--%import("css/white.css")-->
+<!--@elseif($layout_info->colorset == "black")-->
+    <!--%import("css/black.css")-->
+<!--@else-->
+    <!--%import("css/default.css")-->
+<!--@end-->
+
+<!--@if($layout_info->background_image)-->
+<style type="text/css">
+    body { background:#FFFFFF url({getUrl()}{$layout_info->background_image}) repeat-x left top; }
+</style>
+<!--@end-->
+
+<!--@if(!$layout_info->colorset)-->
+	{@$layout_info->colorset = "default"}
+<!--@end-->
+
+<div id="bodyWrap">
+	<div id="contentBody">
+		<div id="columnRight">
+            <!-- 컨텐츠 시작 -->
+            {$content}
+		</div>
+	</div>
+</div>

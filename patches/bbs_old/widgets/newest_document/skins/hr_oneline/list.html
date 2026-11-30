@@ -1,0 +1,33 @@
+<!-- 설정된 컬러셋의 종류에 따라서 css파일을 import 합니다 -->
+
+<!--%import("css/common.css")-->
+<!--@if($colorset=="bluish_green")-->
+    <!--%import("css/bluish_green.css")-->
+<!--@elseif($colorset=="green")-->
+    <!--%import("css/green.css")-->
+<!--@elseif($colorset=="pink")-->
+    <!--%import("css/pink.css")-->
+<!--@elseif($colorset=="blue")-->
+    <!--%import("css/blue.css")-->
+<!--@else-->
+    <!--%import("css/red.css")-->
+<!--@end-->
+
+<div class="documentBoxOne">
+    <ul>
+        <!--@foreach($widget_info->document_list as $oDocument)-->
+        <li>
+         	<!--@if($widget_info->title=="예배동영상")-->
+	       		<a href="{$oDocument->getPermanentUrl()}/page/1"><span class="bu">▪ </span><span class="tl">{$widget_info->title}</span></a>
+			<!--@elseif($widget_info->title=="하늘뜻펴기 듣기" || $widget_info->title=="성가대찬양 듣기")-->
+	       		<a href="/bbs_old/mok08" title="향린오디오 목록보기"><span class="bu">▪ </span><span class="tl">{$widget_info->title}</span></a>
+         	<!--@else-->
+	       		<a href="{$oDocument->getPermanentUrl()}"><span class="bu">▪ </span><span class="tl">{$widget_info->title}</span></a>
+			<!--@end-->
+        	<!--@if($widget_info->title=="하늘뜻펴기")-->
+        	<div class="dl"><a href="{$oDocument->getPermanentUrl()}">{$oDocument->getTitle($widget_info->subject_cut_size)}</a></div>
+        	<!--@end-->
+        <!--@end-->
+        </li>
+    </ul>
+</div>
