@@ -1,1 +1,0 @@
-{"nodes": [{"id": "$graphify-root$_nginx_conf_d_common_robots_inc", "label": "common-robots.inc", "file_type": "code", "source_file": "nginx/conf.d/common-robots.inc", "source_location": "L1"}], "edges": [], "input_tokens": 0, "output_tokens": 0, "raw_calls": []}
