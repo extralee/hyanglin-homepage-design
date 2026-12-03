@@ -20,20 +20,11 @@
 
 신규 가비아 프로덕션 서버(`45.115.154.229`) 환경에서는 구형 PHP 메인 홈페이지와 신규 재정 웹 시스템이 명확하게 구분되어 서빙됩니다.
 
-```
-                  [사용자 브라우저 (HTTPS)]
-                             │
-                             ▼
-             [Docker Nginx (Port 80 / 443)]
-           (Let's Encrypt SSL / CSP Upgrade)
-                             │
-              ┌──────────────┴──────────────┐
-              ▼                             ▼
-   [향린교회 메인 홈페이지]        [향린 재정 관리 시스템]
-  - 위치: /var/www/hyanglin-legacy - 위치: /var/www/hyanglin-finance/web
-  - 연동: Docker (PHP 5.6 / XE)    - 연동: Host PM2 (Next.js)
-  - 포트: 8080                      - 포트: 3000
-  - 도메인: www.hyanglin.org        - 용도: 지출결의서 및 재정 관리
+```mermaid
+flowchart TD
+    U["사용자 브라우저 (HTTPS)"] --> N["Docker Nginx (Port 80 / 443)<br/>Let's Encrypt SSL / CSP Upgrade"]
+    N --> L["향린교회 메인 홈페이지<br/>위치: /var/www/hyanglin-legacy<br/>연동: Docker (PHP 5.6 / XE)<br/>포트: 8080 | 도메인: www.hyanglin.org"]
+    N --> F["향린 재정 관리 시스템<br/>위치: /var/www/hyanglin-finance/web<br/>연동: Host PM2 (Next.js)<br/>포트: 3000 | 용도: 지출결의서 및 재정 관리"]
 ```
 
 ### 1. 서비스별 역할 구분
