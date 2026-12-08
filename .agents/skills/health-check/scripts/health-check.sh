@@ -412,7 +412,7 @@ if [[ "$STAGE" == "2" || "$STAGE" == "all" ]]; then
 
   # 사이트 목록 정의: 이름 | 도메인 | 기본 경로 | 내부 포트 | SSL 검사 도메인
   SITES=(
-    "안병무도서관|www.ahn-library.org|/|8087|www.ahn-library.org"
+    "안병무도서관|www.ahn-library.org|/|8093|www.ahn-library.org"
     "이양노 갤러리|www.ongallery.co.kr|/home/|8081|ongallery.co.kr"
     "법무법인오늘|www.xn--wh1b76ni4aba943jj2b.com|/home/|8091|www.xn--wh1b76ni4aba943jj2b.com"
     "박형규 기념사업회|www.parkhyungkyu.org|/|8082|www.parkhyungkyu.org"

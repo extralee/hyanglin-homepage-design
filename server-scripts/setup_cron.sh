@@ -33,8 +33,12 @@ echo "# 2. 디스크 파티션 사용량 30분 단위 정기 점검 및 경보 (
 echo "11,41 * * * * $DIR/disk_alert.sh >> $LOG_DIR/disk_alert.log 2>&1" >> /tmp/current_cron
 echo "# 3. 매일 06:05 종합 운영 보고 메일 발송" >> /tmp/current_cron
 echo "5 6 * * * $DIR/daily_report.sh >> $LOG_DIR/daily_report.log 2>&1" >> /tmp/current_cron
-echo "# 4. 매주 수·일 03:47 Docker 빌드 캐시 및 댕글링 이미지 정기 정리 (주 2회)" >> /tmp/current_cron
+echo "# 4. 헬스체크 (약 14분 간격 — 비라운드: 3,17,31,44,57)" >> /tmp/current_cron
+echo "3,17,31,44,57 * * * * $DIR/health-check-cron.sh >> /data/log/health-check.log 2>&1" >> /tmp/current_cron
+echo "# 5. 매주 수·일 03:47 Docker 빌드 캐시 및 댕글링 이미지 정기 정리 (주 2회)" >> /tmp/current_cron
 echo "47 3 * * 0,3 $DIR/docker_prune.sh >> $LOG_DIR/docker_prune.log 2>&1" >> /tmp/current_cron
+echo "# 6. 매일 04:18 Certbot 갱신 SSL 인증서 반영을 위한 Nginx 무중단 리로드" >> /tmp/current_cron
+echo "18 4 * * * sudo -n docker exec hyanglin-home-infra-nginx-1 sh -c 'nginx -t >/dev/null 2>&1 && nginx -s reload' >> $LOG_DIR/nginx_reload.log 2>&1" >> /tmp/current_cron
 
 # 새로운 crontab 적용
 crontab /tmp/current_cron
