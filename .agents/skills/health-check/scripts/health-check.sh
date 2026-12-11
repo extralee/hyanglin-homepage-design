@@ -199,16 +199,19 @@ check_ssl() {
 check_web_endpoint() {
   local label="$1" domain="$2" path="$3" internal_port="$4"
   local url="https://${domain}${path}"
-  local external_raw ext_code ext_len eff_url curl_exit
+  local external_raw ext_code ext_len eff_url curl_exit body_tmp
+  body_tmp=$(mktemp /tmp/hc-ext-body.XXXXXX)
 
   # 외부 HTTPS 요청 (엄격한 SSL 검증 필수: -k 플래그 절대 금지)
-  external_raw=$(curl -s -S -L -o /dev/null -w '%{http_code} %{size_download} %{url_effective}' --max-time 15 "$url" 2>&1)
+  external_raw=$(curl -s -S -L -o "$body_tmp" -w '%{http_code} %{size_download} %{url_effective}' --max-time 15 "$url" 2>&1)
   curl_exit=$?
 
   if [[ $curl_exit -eq 60 ]]; then
+    rm -f "$body_tmp"
     result FAIL "$label" "SSL 인증서 검증 실패 (curl 60: COMMON_NAME_INVALID 또는 유효하지 않은 인증서)"
     return 1
   elif [[ $curl_exit -ne 0 ]]; then
+    rm -f "$body_tmp"
     local err_first
     err_first=$(echo "$external_raw" | head -n 1)
     result FAIL "$label" "HTTPS 접속 실패 (curl ${curl_exit}: ${err_first})"
@@ -221,9 +224,18 @@ check_web_endpoint() {
 
   # 엉뚱한 사이트/로그인 화면으로의 비정상 리다이렉트 감지
   if [[ "$eff_url" == *"/login"* && "$path" != *"/login"* && "$label" != *"출석"* ]]; then
+    rm -f "$body_tmp"
     result FAIL "$label" "비정상 로그인 리다이렉트 감지 (${eff_url})"
     return 1
   fi
+
+  # XE/레거시 PHP가 HTTP 200과 함께 DB 연결 오류 문구를 반환하는 사각지대 차단 (#125)
+  if grep -Eq 'XE cannot handle DB connection|DB 접속시 에러|DB Select 에러' "$body_tmp" 2>/dev/null; then
+    rm -f "$body_tmp"
+    result FAIL "$label" "DB 연결 오류 감지 (HTTP ${ext_code}, ${eff_url})"
+    return 1
+  fi
+  rm -f "$body_tmp"
 
   if [[ "$ext_code" == "200" ]]; then
     local size_kb=$((ext_len / 1024))

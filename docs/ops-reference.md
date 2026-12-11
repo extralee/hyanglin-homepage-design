@@ -35,7 +35,7 @@
 | `hyanglin-home-src-parkhk-1` | `hyanglin-home-src-parkhk` | `8082→80` | `hyanglin-home-src_default` | 박형규 기념사업회 |
 | `hyanglin-home-src-haerangart-1` | `hyanglin-home-src-haerangart` | `8083→80` | `hyanglin-home-src_default` | 해랑 |
 | `hyanglin-home-src-educrit-1` | `hyanglin-home-src-educrit` | `8084→80` | `hyanglin-home-src_default` | 교육비평 |
-| `hyanglin-home-src-gilmok-1` | `hyanglin-home-src-gilmok` | `8085→80` | `hyanglin-home-src_default` | 길목 |
+| `hyanglin-home-src-gilmok-1` | `hyanglin-home-src-gilmok` | `8085→80` | `hyanglin-home-src_default` | 길목 (전용 DB 계정 `gilmok_app`: `gilmok`, `gilmokorg` 2개 DB 사용) |
 | `hyanglin-home-src-simwon-1` | `hyanglin-home-src-simwon` | `8086→80` | `hyanglin-home-src_default` | 심원 아카이브 |
 | `hyanglin-home-src-ahn-library-1` | `hyanglin-home-src-ahn-library` | `8087→80` | `hyanglin-home-src_default` | 안병무도서관 (레거시 서빙 중) |
 | `hyanglin-home-src-rorobrain-1` | `hyanglin-home-src-rorobrain` | `8088→80` | `hyanglin-home-src_default` | 로로브레인 |
@@ -426,6 +426,7 @@ bash .agents/skills/health-check/scripts/health-check.sh 2
 | 2026-09-25 | NFS 캐시 락 교착 및 봇넷 폭주로 홈(8080) 다운 | 12개 도메인 이전 후 분산 봇넷 유입 + `/nas` NFS v3 파일 락(flock) 교착으로 154개 Apache 워커 잠식 | 1) XE 캐시 로컬 SSD 분리 마운트<br>2) Nginx L7 WAF 봇넷 필터링 및 7일 브라우저 캐싱<br>3) Apache MaxConnectionsPerChild 500 워커 교대제 적용 | [#79](https://github.com/wonhyukc/hyanglin-legacy/issues/79) |
 | 2026-09-25 | 텔레그램 실시간 장애 경보 구축 | 10분 주기 헬스체크 크론 및 FAIL 시 실시간 알림 연동 | 크론 스크립트 배포, 슈퍼그룹 Chat ID 연동, 실전 검증 | [#82](https://github.com/wonhyukc/hyanglin-legacy/issues/82) |
 | 2026-10-22 | PHP2Shell 보안 완화, 씨네마 폐기, 비북 DB 분리 | 1) PHP2Shell (CVE-2026-109618, CVE-2026-109619) 긴급 대응<br>2) 씨네마 레거시(8090) 방치 및 백업 부재<br>3) MySQL root 공용 사용으로 인한 수평 이동 위험 | 1) 공유 `php.ini`에 `session.upload_progress.enabled = 0` 반영 및 12개 컨테이너 재시작<br>2) 씨네마 moviediary DB(6.4MB) 및 소스(68MB) NAS 영구 덤프 백업 후 8090 컨테이너/DB 완전 폐기 (#103 종결)<br>3) 도서출판b(bbook) 전용 계정(`bbook_app`) 분리 및 최소 권한 부여, `.env` 안전 보관<br>4) 헬스체크 스크립트 8090 항목 정리 및 실서버 배포 (PASS=16) | [#112](https://github.com/wonhyukc/hyanglin-legacy/issues/112), [#103](https://github.com/wonhyukc/hyanglin-legacy/issues/103), [#102](https://github.com/wonhyukc/hyanglin-legacy/issues/102) |
+| 2026-12-12 | 길목(`gilmok.org/new/`) DB 연결 오류 복구 | 1) 10/22 DB 계정 분리 시 `gilmok_app`에 `gilmokorg` 권한만 부여되고 메인 `gilmok` DB 권한 누락<br>2) `/contents/config.php`의 DB명이 `gilmokorg`로 오기재 및 보조 앱 3종 구 계정 잔존<br>3) XE가 DB 실패 시에도 HTTP 200을 반환하여 헬스체크 미감지 | 1) MySQL `gilmok_app@172.18.%`에 `gilmok.*` 최소 권한 추가 부여<br>2) `/contents/config.php` DB명(`gilmok`) 복원 및 보조 앱 4종 `gilmok_app` 일원화<br>3) `health-check-cron.sh`(`/new/` 경로 지정) 및 `health-check.sh`에 HTTP 200 본문 DB 에러 감지 추가 | [#125](https://github.com/wonhyukc/hyanglin-legacy/issues/125) |
 
 ---
 

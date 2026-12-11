@@ -21,7 +21,7 @@ SITES=(
   "박형규 기념사업회|8082|/"
   "해랑|8083|/"
   "교육비평|8084|/"
-  "길목|8085|/"
+  "길목|8085|/new/"
   "심원 아카이브|8086|/"
   "로로브레인|8088|/"
   "비북|8089|/"
@@ -63,11 +63,16 @@ LOG="/data/log/health-check.log"
 
 now() { date '+%Y-%m-%d %H:%M KST'; }
 
-# ── HTTP 상태 코드 조회 (타임아웃 시 000 반환, 중복 방지) ──
+# ── HTTP 상태 코드 및 본문 DB 에러 조회 (타임아웃 시 000 반환, HTTP 200 DB 오류 감지) ──
 http_check() {
   local url="$1"
-  local _code
-  _code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 "$url" 2>/dev/null) || _code="000"
+  local _code _tmp _err
+  _tmp=$(mktemp /tmp/hc-body.XXXXXX)
+  _code=$(curl -s -o "$_tmp" -w '%{http_code}' --max-time 10 "$url" 2>/dev/null) || _code="000"
+  if [[ "$_code" == "200" ]] && grep -Eq 'XE cannot handle DB connection|DB 접속시 에러|DB Select 에러' "$_tmp" 2>/dev/null; then
+    _code="DB_ERR"
+  fi
+  rm -f "$_tmp"
   echo "$_code"
 }
 
