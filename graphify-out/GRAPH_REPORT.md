@@ -1,17 +1,18 @@
-# Graph Report - hyanglin-legacy  (2026-12-07)
+# Graph Report - hyanglin-legacy  (2026-12-12)
 
 ## Corpus Check
-- 114 files · ~223,634 words
+- 119 files · ~224,524 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 33 file(s) not represented in the graph (top: .conf 22, (none) 3, .diff 3)
+- Unclassified: 40 file(s) not represented in the graph (top: .conf 29, (none) 3, .diff 3)
+- WARNING: 40 of 185 files seen (22%) have no supported extractor and are missing from this graph entirely. It may look complete while representing only part of the codebase.
 
 ## Summary
-- 975 nodes · 1113 edges · 92 communities (40 shown, 52 thin omitted)
+- 981 nodes · 1115 edges · 97 communities (40 shown, 57 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 6 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `49b50d00`
+- Built from commit: `61a493ad`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -76,16 +77,16 @@
 - setup_cron.sh
 
 ## God Nodes (most connected - your core abstractions)
-1. `🔄 레거시 개발 패턴 vs 현대 웹 아키텍처 — 무엇이, 왜 달라졌나?` - 13 edges
-2. `🏗️ 가비아 프로덕션 서버 운영 레퍼런스` - 13 edges
+1. `🏗️ 가비아 프로덕션 서버 운영 레퍼런스` - 13 edges
+2. `🔄 레거시 개발 패턴 vs 현대 웹 아키텍처 — 무엇이, 왜 달라졌나?` - 13 edges
 3. `fail2ban 초보자 가이드` - 12 edges
-4. `Project Core Rules & Architecture (SSOT)` - 11 edges
-5. `📱 텔레그램 실시간 장애 알림 완벽 구축 가이드 (Step-by-Step)` - 11 edges
+4. `📱 텔레그램 실시간 장애 알림 완벽 구축 가이드 (Step-by-Step)` - 11 edges
+5. `Project Core Rules & Architecture (SSOT)` - 11 edges
 6. `향린교회 레거시 데이터 다각도 분석 리포트 (전체 데이터)` - 11 edges
 7. `🛠️ Docker 기반 레거시 격리 및 보안 베스트 프랙티스` - 10 edges
 8. `레거시 데이터 이관 정합성 검증 체크리스트` - 10 edges
-9. `📚 구 홈페이지(`bbs_old`) 전체 문서게시판 전수 목록` - 9 edges
-10. `레거시 홈페이지 서버 현황 (Legacy Homepage Server Status)` - 9 edges
+9. `레거시 홈페이지 서버 현황 (Legacy Homepage Server Status)` - 9 edges
+10. `🌐 가비아 프로덕션 서버 사이트 목록` - 9 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `cut_str()` --calls--> `if()`  [INFERRED]
@@ -98,7 +99,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (92 total, 52 thin omitted)
+## Communities (97 total, 57 thin omitted)
 
 ### Community 0 - "json"
 Cohesion: 0.08
@@ -130,7 +131,7 @@ Nodes (40): 10. 정리 — 레거시 개발자를 위한 학습 로드맵, 1-1. 
 
 ### Community 7 - "Project Core Rules & Architecture (SSOT)"
 Cohesion: 0.06
-Nodes (34): 10. 텔레그램 실시간 알림 및 인터랙티브 원격 개입 수칙, 1. 프로젝트 목적 (Main Goal), 2. 하네스 엔지니어링 (Harness Engineering) 규칙, 3. 서버 접속 정보 (Server Connection Info), 4. 가비아 프로덕션 서버 전역 SSOT, 5. 저장소별 운영 레퍼런스, 6. 임시 파일 규칙, 7. 서버 반영 코드 및 소스 패치의 End-to-End 배포 원칙 (SSOT) (+26 more)
+Nodes (35): 10. 텔레그램 실시간 알림 및 인터랙티브 원격 개입 수칙, 1. 프로젝트 목적 (Main Goal), 2. 하네스 엔지니어링 (Harness Engineering) 규칙, 3. 서버 접속 정보 (Server Connection Info), 4. 가비아 프로덕션 서버 전역 SSOT, 5. 저장소별 운영 레퍼런스, 6. 임시 파일 규칙, 7. 서버 반영 코드 및 소스 패치의 End-to-End 배포 원칙 (SSOT) (+27 more)
 
 ### Community 8 - "향린교회 레거시 데이터 다각도 분석 리포트 (전체 데이터)"
 Cohesion: 0.05
@@ -261,7 +262,7 @@ Cohesion: 0.67
 Nodes (3): get_file(), get_filesize(), view_file_link()
 
 ## Knowledge Gaps
-- **52 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **57 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_

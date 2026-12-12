@@ -1,8 +1,8 @@
 {
   ".agents/skills/health-check/scripts/health-check.sh": {
-    "mtime": 1792677088.7181263,
-    "seen": 1796577761.616344,
-    "ast_hash": "7d97cb09b2ba63d0e93358ded047366d",
+    "mtime": 1797028799.1476874,
+    "seen": 1797084466.2864773,
+    "ast_hash": "23b3a0ff80b287d886f569a247a9f431",
     "semantic_hash": ""
   },
   ".bin/alive-check.sh": {
@@ -18,9 +18,9 @@
     "semantic_hash": ""
   },
   ".bin/health-check.sh": {
-    "mtime": 1792677088.7181263,
-    "seen": 1796577761.6163504,
-    "ast_hash": "7d97cb09b2ba63d0e93358ded047366d",
+    "mtime": 1797028799.1476874,
+    "seen": 1797084466.2864926,
+    "ast_hash": "23b3a0ff80b287d886f569a247a9f431",
     "semantic_hash": ""
   },
   ".bin/hooks/commit-msg": {
@@ -396,9 +396,9 @@
     "semantic_hash": ""
   },
   "server-scripts/health-check-cron.sh": {
-    "mtime": 1792713747.418851,
-    "seen": 1796577761.616429,
-    "ast_hash": "72d53280f008e99a60383d4340dea6c4",
+    "mtime": 1797028799.1486874,
+    "seen": 1797084466.2865803,
+    "ast_hash": "e0e70d79da3019be4fb245e90ec72ddf",
     "semantic_hash": ""
   },
   "server-scripts/retire-docker-log-truncate.py": {
@@ -414,9 +414,9 @@
     "semantic_hash": ""
   },
   "server-scripts/setup_cron.sh": {
-    "mtime": 1792845811.4344726,
-    "seen": 1796577761.6164324,
-    "ast_hash": "d4a2b6f487a35bf0a20bb598780874e3",
+    "mtime": 1796770575.144869,
+    "seen": 1797084466.2865841,
+    "ast_hash": "f64349e5d5f1678c26f725bcff0e6d1a",
     "semantic_hash": ""
   },
   "tasks/task001/modules.json": {
@@ -624,9 +624,9 @@
     "semantic_hash": ""
   },
   "docs/ops-reference.md": {
-    "mtime": 1792677026.1513782,
-    "seen": 1796577761.61647,
-    "ast_hash": "aa7603aa2dd6199156adafea90b4b527",
+    "mtime": 1797028799.1476874,
+    "seen": 1797084466.2866297,
+    "ast_hash": "7326376814951561e594d42c9ea2eb31",
     "semantic_hash": ""
   },
   "docs/sites.md": {
@@ -837,6 +837,36 @@
     "mtime": 1778371738.5608232,
     "seen": 1796577761.6165066,
     "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": ""
+  },
+  "nginx/conf.d/microcache-nocache.inc": {
+    "mtime": 1797028799.1486874,
+    "seen": 1797084466.2865098,
+    "ast_hash": "e7b9f991bb3f6122d608366fcbd8924c",
+    "semantic_hash": ""
+  },
+  "nginx/conf.d/microcache.inc": {
+    "mtime": 1797028799.1486874,
+    "seen": 1797084466.2865112,
+    "ast_hash": "e6d72c1e89b847fc0fbe0efb63226c87",
+    "semantic_hash": ""
+  },
+  "nginx/conf.d/phpmyadmin-whitelist.inc": {
+    "mtime": 1796770575.144869,
+    "seen": 1797084466.2865124,
+    "ast_hash": "2a15abde57b355e23a6fac84bd80e357",
+    "semantic_hash": ""
+  },
+  "nginx/conf.d/security-headers.inc": {
+    "mtime": 1796770575.144869,
+    "seen": 1797084466.2865136,
+    "ast_hash": "be7e6952630394df29903435588cd407",
+    "semantic_hash": ""
+  },
+  "nginx/conf.d/sql-waf.inc": {
+    "mtime": 1796770575.144869,
+    "seen": 1797084466.2865148,
+    "ast_hash": "e347f19d56c09fa4986e3aed28784955",
     "semantic_hash": ""
   },
   "package-lock.json": {

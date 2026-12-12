@@ -90,5 +90,10 @@
   "88": "contents/main.php",
   "89": "phpmyadmin-whitelist.inc",
   "90": "config.inc.php",
-  "91": "patches/contents/config.php"
+  "91": "patches/contents/config.php",
+  "92": "microcache.inc",
+  "93": "microcache-nocache.inc",
+  "94": "conf.d/phpmyadmin-whitelist.inc",
+  "95": "security-headers.inc",
+  "96": "sql-waf.inc"
 }
