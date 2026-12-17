@@ -95,5 +95,6 @@
   "93": "microcache-nocache.inc",
   "94": "conf.d/phpmyadmin-whitelist.inc",
   "95": "security-headers.inc",
-  "96": "sql-waf.inc"
+  "96": "sql-waf.inc",
+  "97": "auto-block-crawlers.sh"
 }

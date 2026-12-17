@@ -1,18 +1,18 @@
-# Graph Report - hyanglin-legacy  (2026-12-12)
+# Graph Report - hyanglin-legacy  (2026-12-17)
 
 ## Corpus Check
-- 119 files · ~224,524 words
+- 120 files · ~224,732 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 40 file(s) not represented in the graph (top: .conf 29, (none) 3, .diff 3)
-- WARNING: 40 of 185 files seen (22%) have no supported extractor and are missing from this graph entirely. It may look complete while representing only part of the codebase.
+- Unclassified: 41 file(s) not represented in the graph (top: .conf 30, (none) 3, .diff 3)
+- WARNING: 41 of 187 files seen (22%) have no supported extractor and are missing from this graph entirely. It may look complete while representing only part of the codebase.
 
 ## Summary
-- 981 nodes · 1115 edges · 97 communities (40 shown, 57 thin omitted)
+- 983 nodes · 1116 edges · 98 communities (40 shown, 58 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 6 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `61a493ad`
+- Built from commit: `68b67e23`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -75,6 +75,7 @@
 - disk_alert.sh
 - docker_prune.sh
 - setup_cron.sh
+- auto-block-crawlers.sh
 
 ## God Nodes (most connected - your core abstractions)
 1. `🏗️ 가비아 프로덕션 서버 운영 레퍼런스` - 13 edges
@@ -99,7 +100,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (97 total, 57 thin omitted)
+## Communities (98 total, 58 thin omitted)
 
 ### Community 0 - "json"
 Cohesion: 0.08
@@ -262,13 +263,13 @@ Cohesion: 0.67
 Nodes (3): get_file(), get_filesize(), view_file_link()
 
 ## Knowledge Gaps
-- **57 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **58 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `🔄 레거시 개발 패턴 vs 현대 웹 아키텍처 — 무엇이, 왜 달라졌나?` connect `🔄 레거시 개발 패턴 vs 현대 웹 아키텍처 — 무엇이, 왜 달라졌나?` to `🏗️ 신규 서버 환경 및 아키텍처 가이드 (Legacy Developer Guide)`?**
-  _High betweenness centrality (0.009) - this node is a cross-community bridge._
+  _High betweenness centrality (0.008) - this node is a cross-community bridge._
 - **Should `json` be split into smaller, more focused modules?**
   _Cohesion score 0.07918552036199095 - nodes in this community are weakly interconnected._
 - **Why does `🕸️ 쉽게 이해하는 XSS(크로스 사이트 스크립팅) 가이드` connect `🕸️ 쉽게 이해하는 XSS(크로스 사이트 스크립팅) 가이드` to `🏗️ 신규 서버 환경 및 아키텍처 가이드 (Legacy Developer Guide)`?**

@@ -869,6 +869,12 @@
     "ast_hash": "e347f19d56c09fa4986e3aed28784955",
     "semantic_hash": ""
   },
+  "server-scripts/auto-block-crawlers.sh": {
+    "mtime": 1797462277.4820285,
+    "seen": 1797470044.1522353,
+    "ast_hash": "704cf18be9833206e4c4695323da26fe",
+    "semantic_hash": ""
+  },
   "package-lock.json": {
     "mtime": 1781044062.8539793,
     "seen": 1796577761.6165085,
