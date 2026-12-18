@@ -19,7 +19,7 @@ while [ -L "$SOURCE" ]; do
   [[ "$SOURCE" != /* ]] && SOURCE="$DIR/$SOURCE"
 done
 SCRIPT_DIR="$(cd "$(dirname "$SOURCE")" && pwd)"
-VENV="${HOME}/.local/share/gabia-env"
+REPO_ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
 PORT="${1:-2222}"
 DESC="${2:-}"
 
@@ -48,38 +48,26 @@ if [ "${1:-}" = "--reset" ]; then
   exit 0
 fi
 
-# Playwright venv 확인 — 없으면 설치 안내 후 중지
-if [ ! -f "${VENV}/bin/python3" ]; then
+# uv 및 Playwright 환경 확인 — 없으면 설치 안내 후 중지
+if ! command -v uv >/dev/null 2>&1; then
   echo ""
-  echo "❌ Playwright 환경이 설치되어 있지 않습니다."
-  echo ""
-  echo "아래 명령어를 순서대로 실행하여 설치하세요:"
-  echo ""
-  echo "  # 1. Python 가상환경 생성"
-  echo "  python3 -m venv ${VENV}"
-  echo ""
-  echo "  # 2. 필요 패키지 설치"
-  echo "  ${VENV}/bin/pip install playwright requests"
-  echo ""
-  echo "  # 3. Chromium 브라우저 설치"
-  echo "  ${VENV}/bin/python3 -m playwright install chromium"
-  echo ""
-  echo "설치 완료 후 다시 gabia-ip 를 실행하세요."
+  echo "❌ uv가 설치되어 있지 않습니다."
+  echo "  curl -LsSf https://astral.sh/uv/install.sh | sh"
   echo ""
   exit 1
 fi
 
 # Playwright chromium 바이너리 확인
-if ! "${VENV}/bin/python3" -c "from playwright._impl._driver import compute_driver_executable" 2>/dev/null; then
+if ! uv run --project "${REPO_ROOT}" python -c "from playwright._impl._driver import compute_driver_executable" 2>/dev/null; then
   echo ""
-  echo "❌ Playwright 패키지가 venv에 없거나 손상되었습니다."
+  echo "❌ Playwright 패키지가 uv 환경에 없거나 손상되었습니다."
   echo ""
-  echo "아래 명령어로 재설치하세요:"
+  echo "아래 명령어로 의존성 및 브라우저를 설치하세요:"
   echo ""
-  echo "  ${VENV}/bin/pip install playwright requests"
-  echo "  ${VENV}/bin/python3 -m playwright install chromium"
+  echo "  uv sync --project \"${REPO_ROOT}\""
+  echo "  uv run --project \"${REPO_ROOT}\" playwright install chromium"
   echo ""
   exit 1
 fi
 
-exec "${VENV}/bin/python3" "${SCRIPT_DIR}/auto-register-ip.py" "${PORT}" "${DESC}"
+exec uv run --project "${REPO_ROOT}" python "${SCRIPT_DIR}/auto-register-ip.py" "${PORT}" "${DESC}"

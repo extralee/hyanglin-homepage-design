@@ -6,6 +6,7 @@ download/
 downloads/*.txt
 node_modules/
 venv/
+.venv/
 *.jsonl
 tmp/
 server-scripts/settings.conf
