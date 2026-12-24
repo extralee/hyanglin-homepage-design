@@ -285,6 +285,93 @@
 
 <!--// BODY -->
 <p class="skip"><a href="#content">{$lang->skip_to_content}</a></p>
+<style>
+.hl-migration-top-bar {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 100%;
+	min-width: 1240px;
+	min-height: 60px;
+	padding: 8px 16px;
+	box-sizing: border-box;
+	background-color: #0b7d3d;
+	background-image: linear-gradient(90deg, #067535 0%, #0e8140 50%, #067535 100%);
+	color: #ffffff !important;
+	font-family: '맑은 고딕', 'Malgun Gothic', '나눔바른고딕', NanumBarunGothic, 'Apple SD Gothic Neo', sans-serif;
+	font-size: 18px;
+	font-weight: 700;
+	letter-spacing: -0.3px;
+	line-height: 1.3;
+	text-align: center;
+	text-decoration: none !important;
+	position: relative;
+	z-index: 1001;
+	box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+	transition: filter 0.2s ease;
+	cursor: pointer;
+}
+.hl-migration-top-bar:hover,
+.hl-migration-top-bar:focus,
+.hl-migration-top-bar:active {
+	color: #ffffff !important;
+	text-decoration: none !important;
+	filter: brightness(0.93);
+}
+.hl-migration-top-bar__text {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 10px;
+}
+.hl-migration-top-bar__arrow {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 26px;
+	height: 26px;
+	border-radius: 50%;
+	background: rgba(255, 255, 255, 0.22);
+	transition: transform 0.2s ease, background 0.2s ease;
+	flex-shrink: 0;
+}
+.hl-migration-top-bar:hover .hl-migration-top-bar__arrow,
+.hl-migration-top-bar:focus .hl-migration-top-bar__arrow {
+	transform: translateX(4px);
+	background: rgba(255, 255, 255, 0.32);
+}
+.container {
+	position: relative;
+}
+@media all and (max-width: 479px) {
+	.hl-migration-top-bar {
+		min-width: 100%;
+		min-height: 56px;
+		font-size: 15px;
+		padding: 8px 12px;
+	}
+	.hl-migration-top-bar__arrow {
+		width: 22px;
+		height: 22px;
+	}
+}
+</style>
+<a id="hl-new-site-banner" class="hl-migration-top-bar" href="https://www.hyanglin.org/">
+	<span class="hl-migration-top-bar__text">
+		<span>새로운 홈페이지로 들어오세요.</span>
+		<span class="hl-migration-top-bar__arrow" aria-hidden="true">
+			<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+		</span>
+	</span>
+</a>
+<script>
+(function() {
+	var el = document.getElementById('hl-new-site-banner');
+	if (el) {
+		el.href = 'https://' + 'www.' + 'hyanglin.org/';
+	}
+})();
+</script>
 <div class="container {$_container_class}  {$menutype_class}">
 
 	<!-- HEADER -->
